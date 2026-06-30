@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgis/postgis:18-3.6
+    container_name: alertas-postgres
+    environment:
+      POSTGRES_DB: alertas
+      POSTGRES_USER: alertas
+      POSTGRES_PASSWORD: alertas_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - alertas-pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alertas -d alertas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  alertas-pgdata:
