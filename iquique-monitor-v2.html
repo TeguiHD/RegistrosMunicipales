@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Iquique — Centro de Monitoreo de Alertas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+<style>
+:root {
+  --bg: hsl(40 14% 97%);
+  --surface: hsl(0 0% 100%);
+  --surface-2: hsl(40 10% 95%);
+  --surface-3: hsl(40 8% 91%);
+  --border: hsl(30 6% 88%);
+  --border-strong: hsl(30 6% 78%);
+  --fg: hsl(20 14% 10%);
+  --fg-muted: hsl(20 6% 42%);
+  --fg-subtle: hsl(20 6% 58%);
+  --accent: hsl(20 14% 10%);
+  --ring: hsl(20 14% 10% / 0.15);
+
+  --c-policial: hsl(217 88% 42%);
+  --c-policial-bg: hsl(217 88% 95%);
+  --c-policial-fg: hsl(217 88% 25%);
+  --c-emergencia: hsl(355 78% 48%);
+  --c-emergencia-bg: hsl(355 78% 95%);
+  --c-emergencia-fg: hsl(355 78% 30%);
+  --c-vertedero: hsl(32 92% 42%);
+  --c-vertedero-bg: hsl(32 92% 94%);
+  --c-vertedero-fg: hsl(32 92% 28%);
+  --c-rina: hsl(15 72% 45%);
+  --c-rina-bg: hsl(15 72% 95%);
+  --c-rina-fg: hsl(15 72% 28%);
+  --c-transito: hsl(280 60% 48%);
+  --c-transito-bg: hsl(280 60% 95%);
+  --c-transito-fg: hsl(280 60% 30%);
+  --c-situacion_calle: hsl(190 70% 38%);
+  --c-situacion_calle-bg: hsl(190 70% 94%);
+  --c-situacion_calle-fg: hsl(190 70% 22%);
+  --c-alumbrado: hsl(48 90% 45%);
+  --c-alumbrado-bg: hsl(48 90% 94%);
+  --c-alumbrado-fg: hsl(48 90% 25%);
+  --c-infraestructura: hsl(0 0% 38%);
+  --c-infraestructura-bg: hsl(0 0% 93%);
+  --c-infraestructura-fg: hsl(0 0% 22%);
+
+  --s-pendiente: hsl(30 6% 58%);
+  --s-pendiente-bg: hsl(30 6% 94%);
+  --s-en_camino: hsl(217 88% 50%);
+  --s-en_camino-bg: hsl(217 88% 95%);
+  --s-en_progreso: hsl(38 90% 50%);
+  --s-en_progreso-bg: hsl(38 90% 94%);
+  --s-finalizado: hsl(145 65% 42%);
+  --s-finalizado-bg: hsl(145 65% 94%);
+  --s-cancelado: hsl(0 0% 50%);
+  --s-cancelado-bg: hsl(0 0% 93%);
+  --s-derivado: hsl(280 60% 50%);
+  --s-derivado-bg: hsl(280 60% 95%);
+
+  --success: hsl(145 65% 42%);
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: hsl(20 8% 7%);
+    --surface: hsl(20 8% 10%);
+    --surface-2: hsl(20 8% 13%);
+    --surface-3: hsl(20 8% 16%);
+    --border: hsl(20 6% 18%);
+    --border-strong: hsl(20 6% 28%);
+    --fg: hsl(40 10% 95%);
+    --fg-muted: hsl(40 6% 65%);
+    --fg-subtle: hsl(40 6% 48%);
+    --accent: hsl(40 10% 95%);
+    --ring: hsl(40 10% 95% / 0.18);
+
+    --c-policial-bg: hsl(217 60% 16%); --c-policial-fg: hsl(217 88% 80%);
+    --c-emergencia-bg: hsl(355 60% 16%); --c-emergencia-fg: hsl(355 78% 82%);
+    --c-vertedero-bg: hsl(32 60% 16%); --c-vertedero-fg: hsl(32 92% 80%);
+    --c-rina-bg: hsl(15 50% 16%); --c-rina-fg: hsl(15 72% 80%);
+    --c-transito-bg: hsl(280 50% 18%); --c-transito-fg: hsl(280 70% 82%);
+    --c-situacion_calle-bg: hsl(190 50% 16%); --c-situacion_calle-fg: hsl(190 70% 78%);
+    --c-alumbrado-bg: hsl(48 60% 16%); --c-alumbrado-fg: hsl(48 90% 78%);
+    --c-infraestructura-bg: hsl(0 0% 20%); --c-infraestructura-fg: hsl(0 0% 80%);
+
+    --s-pendiente-bg: hsl(30 6% 20%);
+    --s-en_camino-bg: hsl(217 60% 18%);
+    --s-en_progreso-bg: hsl(38 60% 18%);
+    --s-finalizado-bg: hsl(145 50% 18%);
+    --s-cancelado-bg: hsl(0 0% 20%);
+    --s-derivado-bg: hsl(280 50% 18%);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: 'IBM Plex Sans', -apple-system, system-ui, sans-serif;
+  font-size: 14px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+.app { max-width: 1480px; margin: 0 auto; padding: 24px; }
+
+/* ===== Topbar ===== */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 16px; margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: var(--r-md);
+  background: var(--accent); color: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; font-size: 16px; letter-spacing: -0.02em;
+}
+.brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; line-height: 1.2; }
+.brand-sub {
+  font-size: 11px; color: var(--fg-muted);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px;
+}
+.topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.live-indicator {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 9999px;
+  font-size: 12px; color: var(--fg-muted);
+}
+.live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+  animation: pulse-live 2s infinite;
+}
+@keyframes pulse-live {
+  0% { box-shadow: 0 0 0 0 hsl(145 65% 42% / 0.6); }
+  70% { box-shadow: 0 0 0 8px hsl(145 65% 42% / 0); }
+  100% { box-shadow: 0 0 0 0 hsl(145 65% 42% / 0); }
+}
+.data-source {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; font-size: 11px; color: var(--fg-muted);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+.data-source.connected { color: var(--success); }
+.timestamp { font-size: 12px; color: var(--fg-muted); }
+
+/* ===== Period selector ===== */
+.period-bar {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px; padding: 12px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); flex-wrap: wrap;
+}
+.period-label {
+  font-size: 11px; color: var(--fg-subtle);
+  text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500;
+}
+.period-input {
+  padding: 6px 10px; font-size: 13px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--fg); font-family: inherit;
+}
+.period-input:focus { outline: none; border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+.quick-range {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; font-size: 12px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--fg-muted);
+  cursor: pointer; font-family: inherit;
+}
+.quick-range:hover { background: var(--surface-2); color: var(--fg); }
+.quick-range.active { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.compare-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; font-size: 12px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: transparent; color: var(--fg-muted);
+  cursor: pointer; font-family: inherit; margin-left: auto;
+}
+.compare-toggle:hover { background: var(--surface-2); color: var(--fg); }
+.compare-toggle.active { background: var(--surface-2); color: var(--fg); border-color: var(--border-strong); }
+.compare-toggle svg { width: 14px; height: 14px; }
+.period-divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+
+/* ===== KPI row ===== */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.kpi {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 16px 18px;
+}
+.kpi-label {
+  font-size: 11px; color: var(--fg-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  font-weight: 500; margin-bottom: 8px;
+}
+.kpi-value {
+  font-size: 32px; font-weight: 500; letter-spacing: -0.025em;
+  line-height: 1; display: flex; align-items: baseline; gap: 8px;
+}
+.kpi-unit { font-size: 14px; color: var(--fg-muted); font-weight: 400; }
+.kpi-delta {
+  font-size: 12px; color: var(--fg-muted); margin-top: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.delta-up { color: var(--c-emergencia); }
+.delta-down { color: var(--success); }
+.delta-flat { color: var(--fg-muted); }
+
+/* ===== Filter strip ===== */
+.filter-strip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  margin-bottom: 16px; flex-wrap: wrap;
+}
+.filter-group {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.filter-group-label {
+  font-size: 11px; color: var(--fg-subtle);
+  text-transform: uppercase; letter-spacing: 0.08em; margin-right: 4px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 9999px;
+  border: 1px solid var(--border); background: var(--surface);
+  font-size: 12px; font-weight: 500; color: var(--fg-muted);
+  cursor: pointer; transition: all 0.15s; font-family: inherit;
+}
+.chip:hover { background: var(--surface-2); color: var(--fg); }
+.chip.on { background: var(--surface-2); color: var(--fg); border-color: var(--border-strong); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.chip-count {
+  font-size: 10px; padding: 1px 5px;
+  background: var(--surface-3); border-radius: 9999px;
+  color: var(--fg-muted); font-family: 'IBM Plex Mono', monospace;
+  margin-left: 2px;
+}
+
+.select {
+  padding: 5px 26px 5px 10px; font-size: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--fg); cursor: pointer;
+  font-family: inherit; appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+/* ===== Main grid ===== */
+.main-grid { display: grid; grid-template-columns: 1fr 400px; gap: 16px; margin-bottom: 16px; }
+
+/* ===== Map card ===== */
+.map-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.map-toolbar {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--fg); font-size: 12px; font-weight: 500;
+  cursor: pointer; font-family: inherit; transition: all 0.15s;
+}
+.btn:hover { background: var(--surface-2); }
+.btn.active { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.btn svg { width: 14px; height: 14px; }
+
+#map { height: 560px; width: 100%; background: var(--surface-2); }
+.map-footer {
+  padding: 8px 14px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: var(--fg-subtle); flex-wrap: wrap; gap: 8px;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); display: flex; flex-direction: column;
+  max-height: 638px; overflow: hidden;
+}
+.sidebar-header { padding: 14px; border-bottom: 1px solid var(--border); }
+.sidebar-title-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 10px;
+}
+.sidebar-title { font-weight: 600; font-size: 14px; letter-spacing: -0.01em; }
+.sidebar-count {
+  font-size: 11px; color: var(--fg-muted);
+  background: var(--surface-2); padding: 2px 8px; border-radius: 9999px;
+}
+.search-wrap { position: relative; }
+.search-input {
+  width: 100%; padding: 7px 10px 7px 30px;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--fg);
+  font-size: 13px; font-family: inherit;
+}
+.search-input:focus { outline: none; border-color: var(--border-strong); box-shadow: 0 0 0 3px var(--ring); }
+.search-icon {
+  position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--fg-subtle); pointer-events: none;
+}
+
+.event-list { overflow-y: auto; flex: 1; }
+.event-list::-webkit-scrollbar { width: 8px; }
+.event-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.event {
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.12s;
+  border-left: 3px solid transparent;
+}
+.event:hover { background: var(--surface-2); }
+.event.active { background: var(--surface-2); border-left-color: var(--accent); }
+.event.hide { display: none; }
+.event-row1 {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 4px; gap: 8px;
+}
+.event-time {
+  font-size: 12px; font-weight: 500; color: var(--fg);
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.event-time .when { font-size: 10px; color: var(--fg-subtle); font-weight: 400; }
+.event-badges { display: flex; align-items: center; gap: 4px; }
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 9999px;
+  font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.b-policial { background: var(--c-policial-bg); color: var(--c-policial-fg); }
+.b-emergencia { background: var(--c-emergencia-bg); color: var(--c-emergencia-fg); }
+.b-vertedero { background: var(--c-vertedero-bg); color: var(--c-vertedero-fg); }
+.b-rina { background: var(--c-rina-bg); color: var(--c-rina-fg); }
+.b-transito { background: var(--c-transito-bg); color: var(--c-transito-fg); }
+.b-situacion_calle { background: var(--c-situacion_calle-bg); color: var(--c-situacion_calle-fg); }
+.b-alumbrado { background: var(--c-alumbrado-bg); color: var(--c-alumbrado-fg); }
+.b-infraestructura { background: var(--c-infraestructura-bg); color: var(--c-infraestructura-fg); }
+
+.subbadge {
+  display: inline-block; padding: 1px 6px; border-radius: 4px;
+  font-size: 10px; font-weight: 500;
+  background: var(--surface-3); color: var(--fg-muted);
+  text-transform: lowercase;
+}
+
+.state-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 9999px;
+  font-size: 10px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.state-badge::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor;
+}
+.state-pendiente { background: var(--s-pendiente-bg); color: var(--s-pendiente); }
+.state-en_camino { background: var(--s-en_camino-bg); color: var(--s-en_camino); }
+.state-en_progreso { background: var(--s-en_progreso-bg); color: var(--s-en_progreso); }
+.state-finalizado { background: var(--s-finalizado-bg); color: var(--s-finalizado); }
+.state-cancelado { background: var(--s-cancelado-bg); color: var(--s-cancelado); }
+.state-derivado { background: var(--s-derivado-bg); color: var(--s-derivado); }
+
+.event-loc { font-size: 13px; color: var(--fg); font-weight: 500; margin-top: 2px; }
+.event-streets {
+  font-size: 11px; color: var(--fg-muted); margin-top: 2px;
+  display: flex; align-items: center; gap: 5px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.event-desc { font-size: 12px; color: var(--fg-muted); margin-top: 4px; line-height: 1.45; }
+.event-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-top: 6px; font-size: 10px; color: var(--fg-subtle);
+  text-transform: uppercase; letter-spacing: 0.06em; flex-wrap: wrap;
+}
+.event-responsable {
+  display: inline-flex; align-items: center; gap: 4px;
+  text-transform: none; letter-spacing: 0;
+}
+.event-vehicle {
+  margin-top: 6px; padding: 6px 8px;
+  background: var(--surface-2); border-radius: var(--r-sm);
+  font-size: 11px; display: flex; gap: 10px; flex-wrap: wrap;
+  align-items: center;
+}
+.event-vehicle .plate {
+  font-family: 'IBM Plex Mono', monospace; font-weight: 600;
+  letter-spacing: 0.06em;
+  background: var(--fg); color: var(--bg);
+  padding: 2px 6px; border-radius: 3px;
+}
+.event-vehicle .meta { color: var(--fg-muted); }
+.priority-alta { color: var(--c-emergencia-fg); }
+.priority-alta::before { content: '● '; color: var(--c-emergencia); }
+
+/* ===== Analytics ===== */
+.analytics { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 18px; }
+.panel-title { font-weight: 600; font-size: 13px; letter-spacing: -0.01em; margin-bottom: 4px; }
+.panel-sub {
+  font-size: 11px; color: var(--fg-muted); margin-bottom: 14px;
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+.panel-hint {
+  font-size: 10px; color: var(--fg-subtle);
+  margin-top: 8px; display: flex; align-items: center; gap: 4px;
+}
+
+/* Hour chart */
+.hour-chart-wrap { position: relative; }
+.hour-chart {
+  display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px;
+  align-items: end; height: 130px; margin-top: 4px;
+}
+.hour-bar {
+  background: var(--surface-2);
+  border-radius: 2px 2px 0 0;
+  position: relative; min-height: 4px;
+  transition: all 0.15s; cursor: pointer;
+  display: flex; flex-direction: column-reverse;
+}
+.hour-bar:hover { background: var(--accent); }
+.hour-bar.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hour-bar[data-count="0"] { background: var(--border); opacity: 0.5; cursor: default; }
+.hour-bar[data-count="0"]:hover { background: var(--border); }
+.hour-bar-segment { flex-shrink: 0; }
+.hour-bar-count {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; color: var(--fg-muted); font-family: 'IBM Plex Mono', monospace;
+  opacity: 0; transition: opacity 0.15s;
+}
+.hour-bar:hover .hour-bar-count, .hour-bar.active .hour-bar-count { opacity: 1; color: var(--fg); }
+.hour-axis {
+  display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px;
+  margin-top: 6px; font-size: 10px; color: var(--fg-subtle);
+  font-family: 'IBM Plex Mono', monospace; text-align: center;
+}
+
+/* Hour detail panel */
+.hour-detail {
+  margin-top: 12px; padding: 12px 14px;
+  background: var(--surface-2); border-radius: var(--r-md);
+  font-size: 12px; max-height: 220px; overflow-y: auto;
+}
+.hour-detail-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.hour-detail-title { font-weight: 600; font-size: 13px; }
+.hour-detail-close {
+  background: transparent; border: none; cursor: pointer;
+  color: var(--fg-subtle); padding: 0; font-size: 14px;
+}
+.hour-detail-list { display: flex; flex-direction: column; gap: 6px; }
+.hour-detail-item {
+  display: grid; grid-template-columns: 50px 1fr auto; gap: 8px;
+  align-items: center; padding: 6px 8px;
+  background: var(--surface); border-radius: var(--r-sm);
+  cursor: pointer; font-size: 12px;
+}
+.hour-detail-item:hover { background: var(--surface-3); }
+.hour-detail-time { font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.hour-detail-loc { color: var(--fg-muted); font-size: 11px; }
+
+/* Type distribution */
+.dist-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dist-row {
+  display: grid; grid-template-columns: 14px 1fr auto; gap: 10px;
+  align-items: center; font-size: 12px; padding: 4px 0;
+}
+.dist-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dist-name { color: var(--fg); font-weight: 500; }
+.dist-bar-wrap {
+  display: grid; grid-template-columns: 1fr 32px; gap: 8px; align-items: center;
+}
+.dist-bar {
+  height: 6px; background: var(--surface-2);
+  border-radius: 9999px; overflow: hidden;
+}
+.dist-bar-fill { height: 100%; border-radius: 9999px; }
+.dist-count {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--fg-muted); text-align: right; font-size: 11px;
+}
+
+/* Status workflow board */
+.status-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.status-card {
+  padding: 10px 12px; background: var(--surface-2);
+  border-radius: var(--r-sm); border-left: 3px solid;
+}
+.status-card[data-state="pendiente"] { border-left-color: var(--s-pendiente); }
+.status-card[data-state="en_camino"] { border-left-color: var(--s-en_camino); }
+.status-card[data-state="en_progreso"] { border-left-color: var(--s-en_progreso); }
+.status-card[data-state="finalizado"] { border-left-color: var(--s-finalizado); }
+.status-card[data-state="cancelado"] { border-left-color: var(--s-cancelado); }
+.status-card[data-state="derivado"] { border-left-color: var(--s-derivado); }
+.status-card-label {
+  font-size: 10px; color: var(--fg-muted);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+.status-card-value {
+  font-size: 22px; font-weight: 500;
+  letter-spacing: -0.02em; font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ===== Loading / empty states ===== */
+.loading-overlay {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; flex-direction: column; gap: 12px;
+}
+.spinner {
+  width: 32px; height: 32px; border: 3px solid var(--border);
+  border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 13px; color: var(--fg-muted); }
+
+/* ===== Leaflet markers ===== */
+.alert-marker {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25), 0 0 0 1px rgba(0,0,0,0.05);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 12px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  position: relative;
+}
+.alert-marker.m-policial { background: var(--c-policial); }
+.alert-marker.m-emergencia { background: var(--c-emergencia); }
+.alert-marker.m-vertedero { background: var(--c-vertedero); }
+.alert-marker.m-rina { background: var(--c-rina); }
+.alert-marker.m-transito { background: var(--c-transito); }
+.alert-marker.m-situacion_calle { background: var(--c-situacion_calle); }
+.alert-marker.m-alumbrado { background: var(--c-alumbrado); color: hsl(48 90% 15%); }
+.alert-marker.m-infraestructura { background: var(--c-infraestructura); }
+
+.alert-marker.s-en_camino::after, .alert-marker.s-en_progreso::after {
+  content: ''; position: absolute; inset: -5px;
+  border-radius: 50%; border: 2px solid currentColor;
+  opacity: 0.55; animation: pulse-marker 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes pulse-marker {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* Leaflet popup */
+.leaflet-popup-content-wrapper {
+  border-radius: var(--r-md) !important;
+  background: var(--surface); color: var(--fg);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18) !important;
+  border: 1px solid var(--border); padding: 0;
+}
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  font-family: 'IBM Plex Sans', sans-serif !important;
+  font-size: 13px !important; line-height: 1.5 !important;
+  width: 280px !important;
+}
+.leaflet-popup-tip { background: var(--surface) !important; border: 1px solid var(--border); }
+.leaflet-popup-close-button { color: var(--fg-muted) !important; padding: 8px !important; }
+.popup-row1 { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 6px; flex-wrap: wrap; }
+.popup-time { font-size: 12px; color: var(--fg-muted); font-family: 'IBM Plex Mono', monospace; }
+.popup-loc { font-weight: 600; font-size: 14px; margin: 2px 0 4px; letter-spacing: -0.01em; }
+.popup-streets {
+  font-size: 11px; color: var(--fg-muted);
+  font-family: 'IBM Plex Mono', monospace;
+  display: flex; align-items: center; gap: 4px; margin-bottom: 6px;
+}
+.popup-desc { font-size: 13px; color: var(--fg); line-height: 1.45; }
+.popup-vehicle {
+  margin-top: 8px; padding: 6px 8px;
+  background: var(--surface-2); border-radius: var(--r-sm);
+  font-size: 11px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.popup-vehicle .plate {
+  font-family: 'IBM Plex Mono', monospace; font-weight: 600;
+  letter-spacing: 0.06em; background: var(--fg); color: var(--bg);
+  padding: 2px 6px; border-radius: 3px;
+}
+.popup-meta-row {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--fg-subtle);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  flex-wrap: wrap;
+}
+
+/* Dark mode tile filter */
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane { filter: invert(0.92) hue-rotate(180deg) brightness(0.95) contrast(0.92) saturate(0.7); }
+  .leaflet-control-attribution { background: rgba(20, 20, 20, 0.85) !important; color: #999 !important; }
+  .leaflet-control-attribution a { color: #ccc !important; }
+  .leaflet-control-zoom a { background: var(--surface) !important; color: var(--fg) !important; border-color: var(--border) !important; }
+}
+.leaflet-control-zoom a { border-radius: 0 !important; font-family: inherit !important; }
+.leaflet-control-zoom a:first-child { border-top-left-radius: var(--r-sm) !important; border-top-right-radius: var(--r-sm) !important; }
+.leaflet-control-zoom a:last-child { border-bottom-left-radius: var(--r-sm) !important; border-bottom-right-radius: var(--r-sm) !important; }
+
+@media (max-width: 1200px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .sidebar { max-height: 480px; }
+  .analytics { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .app { padding: 14px; }
+  #map { height: 460px; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Cargando datos…</div>
+</div>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">IQ</div>
+      <div>
+        <div class="brand-name">Centro de Monitoreo de Alertas</div>
+        <div class="brand-sub">Iquique · Tarapacá · CL</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="data-source" id="data-source"><span>● </span>Datos de muestra</div>
+      <div class="live-indicator"><span class="live-dot"></span><span>En vivo</span></div>
+      <div class="timestamp mono tabular" id="now-clock">--:--:--</div>
+    </div>
+  </header>
+
+  <!-- Period selector -->
+  <div class="period-bar">
+    <span class="period-label">Período</span>
+    <button class="quick-range active" data-range="today">Hoy</button>
+    <button class="quick-range" data-range="yesterday">Ayer</button>
+    <button class="quick-range" data-range="7d">7 días</button>
+    <button class="quick-range" data-range="30d">30 días</button>
+    <div class="period-divider"></div>
+    <input type="date" class="period-input" id="date-from" />
+    <span style="color:var(--fg-subtle); font-size:12px">→</span>
+    <input type="date" class="period-input" id="date-to" />
+    <button class="compare-toggle" id="compare-toggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      Comparar período
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <section class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">Total eventos</div>
+      <div class="kpi-value tabular"><span id="kpi-total">0</span></div>
+      <div class="kpi-delta" id="kpi-total-delta">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Operativos abiertos</div>
+      <div class="kpi-value tabular"><span id="kpi-open">0</span><span class="kpi-unit">en curso</span></div>
+      <div class="kpi-delta" id="kpi-open-delta">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Alta prioridad</div>
+      <div class="kpi-value tabular"><span id="kpi-priority">0</span></div>
+      <div class="kpi-delta" id="kpi-priority-delta">—</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Tiempo prom. respuesta</div>
+      <div class="kpi-value tabular"><span id="kpi-response">0</span><span class="kpi-unit">min</span></div>
+      <div class="kpi-delta" id="kpi-response-delta">—</div>
+    </div>
+  </section>
+
+  <!-- Filter strip -->
+  <div class="filter-strip">
+    <div class="filter-group">
+      <span class="filter-group-label">Tipo</span>
+      <button class="chip on" data-filter="policial"><span class="dot" style="background:var(--c-policial)"></span>Policial<span class="chip-count" data-count="policial">0</span></button>
+      <button class="chip on" data-filter="emergencia"><span class="dot" style="background:var(--c-emergencia)"></span>1520<span class="chip-count" data-count="emergencia">0</span></button>
+      <button class="chip on" data-filter="transito"><span class="dot" style="background:var(--c-transito)"></span>Tránsito<span class="chip-count" data-count="transito">0</span></button>
+      <button class="chip on" data-filter="rina"><span class="dot" style="background:var(--c-rina)"></span>Riñas<span class="chip-count" data-count="rina">0</span></button>
+      <button class="chip on" data-filter="vertedero"><span class="dot" style="background:var(--c-vertedero)"></span>Vertedero<span class="chip-count" data-count="vertedero">0</span></button>
+      <button class="chip on" data-filter="situacion_calle"><span class="dot" style="background:var(--c-situacion_calle)"></span>Sit. calle<span class="chip-count" data-count="situacion_calle">0</span></button>
+      <button class="chip on" data-filter="alumbrado"><span class="dot" style="background:var(--c-alumbrado)"></span>Alumbrado<span class="chip-count" data-count="alumbrado">0</span></button>
+      <button class="chip on" data-filter="infraestructura"><span class="dot" style="background:var(--c-infraestructura)"></span>Veredas<span class="chip-count" data-count="infraestructura">0</span></button>
+    </div>
+    <div style="flex: 1"></div>
+    <div class="filter-group">
+      <span class="filter-group-label">Subtipo</span>
+      <select class="select" id="filter-subtipo">
+        <option value="">Todos</option>
+        <option value="robo">Robo</option>
+        <option value="hurto">Hurto</option>
+        <option value="dvif">DVIF</option>
+        <option value="alcohol_drogas">Alcohol/drogas</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-group-label">Estado</span>
+      <select class="select" id="filter-estado">
+        <option value="">Todos</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="en_camino">En camino</option>
+        <option value="en_progreso">En progreso</option>
+        <option value="finalizado">Finalizado</option>
+        <option value="cancelado">Cancelado</option>
+        <option value="derivado">Derivado</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-group-label">Prioridad</span>
+      <select class="select" id="filter-prioridad">
+        <option value="">Todas</option>
+        <option value="alta">Alta</option>
+        <option value="media">Media</option>
+        <option value="baja">Baja</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <section class="main-grid">
+    <div class="map-card">
+      <div class="map-toolbar">
+        <div style="display:flex; align-items:center; gap: 6px; font-size:12px; color: var(--fg-muted)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px; height:14px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span id="visible-count">0</span> de <span id="total-count">0</span> eventos
+        </div>
+        <div style="display:flex; align-items:center; gap: 6px">
+          <button class="btn" id="toggle-heat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 6 6 6 6 12a6 6 0 1 1-12 0c0-3 2-4 3-6"/></svg>
+            Mapa de calor
+          </button>
+          <button class="btn active" id="toggle-markers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 10v6M4.22 4.22l4.24 4.24m7.08 7.08 4.24 4.24M1 12h6m10 0h6M4.22 19.78l4.24-4.24m7.08-7.08 4.24-4.24"/></svg>
+            Marcadores
+          </button>
+          <button class="btn" id="center-map">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            Centrar
+          </button>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div class="map-footer">
+        <div class="mono">Coordenadas centro: -20.245, -70.125 · zoom <span id="map-zoom">13</span></div>
+        <div>OSM · Tiles públicos · Sin API key</div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title-row">
+          <span class="sidebar-title">Historial de eventos</span>
+          <span class="sidebar-count tabular" id="sidebar-count">0</span>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" class="search-input" id="search" placeholder="Buscar por calle, zona, patente, responsable..." />
+        </div>
+      </div>
+      <div class="event-list" id="event-list"></div>
+    </aside>
+  </section>
+
+  <!-- Analytics -->
+  <section class="analytics">
+    <div class="panel">
+      <div class="panel-title">Eventos por hora</div>
+      <div class="panel-sub">Distribución temporal del período</div>
+      <div class="hour-chart-wrap">
+        <div class="hour-chart" id="hour-chart"></div>
+        <div class="hour-axis" id="hour-axis"></div>
+      </div>
+      <div class="panel-hint">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16v-4M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"/></svg>
+        Click en una barra para ver los eventos de esa hora
+      </div>
+      <div class="hour-detail" id="hour-detail" style="display:none">
+        <div class="hour-detail-header">
+          <div class="hour-detail-title" id="hour-detail-title">—</div>
+          <button class="hour-detail-close" id="hour-detail-close">×</button>
+        </div>
+        <div class="hour-detail-list" id="hour-detail-list"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Distribución por tipo</div>
+      <div class="panel-sub">Concentración por categoría</div>
+      <div class="dist-list" id="dist-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Flujo operativo</div>
+      <div class="panel-sub">Eventos por estado actual</div>
+      <div class="status-board" id="status-board"></div>
+    </div>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+
+<script>
+/* ============================================================
+   CONFIG — para conectar Google Sheets, pegar URL CSV abajo
+   ============================================================ */
+const CONFIG = {
+  // Pegar aquí la URL CSV publicada del Google Sheet.
+  // Sheets: Archivo → Compartir → Publicar en la web → CSV → copiar URL
+  GOOGLE_SHEET_CSV_URL: '',
+  // Si está vacío arriba, usa los datos de muestra incluidos en el archivo.
+};
+
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const TYPE_LABELS = {
+  policial: 'Policial',
+  emergencia: 'Emergencia 1520',
+  vertedero: 'Vertedero / Basural',
+  rina: 'Riña / Altercado',
+  transito: 'Infracción de tránsito',
+  situacion_calle: 'Situación de calle',
+  alumbrado: 'Alumbrado público',
+  infraestructura: 'Vereda / Calle',
+};
+const TYPE_SHORT = {
+  policial: 'Policial', emergencia: '1520', vertedero: 'Vertedero', rina: 'Riña',
+  transito: 'Tránsito', situacion_calle: 'Sit. calle', alumbrado: 'Alumbrado', infraestructura: 'Vereda',
+};
+const TYPE_LETTER = {
+  policial: 'P', emergencia: 'E', vertedero: 'V', rina: 'R',
+  transito: 'T', situacion_calle: 'C', alumbrado: 'A', infraestructura: 'I',
+};
+const SUBTIPO_LABELS = {
+  robo: 'Robo', hurto: 'Hurto', dvif: 'DVIF',
+  alcohol_drogas: 'Alcohol/drogas',
+  cardiaca: 'Cardíaca', accidente: 'Accidente trauma',
+  exceso_velocidad: 'Exceso velocidad', no_detenerse: 'No detenerse', mal_estacionado: 'Mal estacionado',
+  sin_documentos: 'Sin documentos', luz_roja: 'Luz roja',
+};
+const STATE_LABELS = {
+  pendiente: 'Pendiente',
+  en_camino: 'En camino',
+  en_progreso: 'En progreso',
+  finalizado: 'Finalizado',
+  cancelado: 'Cancelado',
+  derivado: 'Derivado',
+};
+const PRIORITY_WEIGHT = { alta: 1.0, media: 0.65, baja: 0.4 };
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const state = {
+  events: [],
+  filters: {
+    tipos: new Set(['policial','emergencia','vertedero','rina','transito','situacion_calle','alumbrado','infraestructura']),
+    subtipo: '',
+    estado: '',
+    prioridad: '',
+    search: '',
+    dateFrom: null,
+    dateTo: null,
+    compareEnabled: false,
+    compareFrom: null,
+    compareTo: null,
+    selectedHour: null,
+  },
+  map: null,
+  markers: {},
+  markersLayer: null,
+  heatLayer: null,
+  heatVisible: false,
+  markersVisible: true,
+  selectedId: null,
+};
+
+/* ============================================================
+   SAMPLE DATA — fallback si no hay Google Sheet
+   ============================================================ */
+const SAMPLE_LOCATIONS = [
+  { zona: 'Centro', lat: -20.2143, lng: -70.1525, ubicacion: 'Plaza Prat', calles: 'Baquedano c/ Tarapacá' },
+  { zona: 'Centro', lat: -20.2168, lng: -70.1482, ubicacion: 'Av. Baquedano', calles: 'Av. Baquedano c/ Esmeralda' },
+  { zona: 'Centro', lat: -20.2148, lng: -70.1518, ubicacion: 'Plaza Prat sur', calles: 'Baquedano c/ Sotomayor' },
+  { zona: 'Centro', lat: -20.2162, lng: -70.1508, ubicacion: 'Centro histórico', calles: 'Calle Serrano c/ Obispo Labbé' },
+  { zona: 'Centro', lat: -20.2175, lng: -70.1458, ubicacion: 'Hospital Regional', calles: 'Av. Héroes c/ Av. La Tirana' },
+  { zona: 'Centro', lat: -20.2089, lng: -70.1538, ubicacion: 'Caleta Riquelme', calles: 'Av. Aníbal Pinto c/ Riquelme' },
+  { zona: 'Centro', lat: -20.2205, lng: -70.1490, ubicacion: 'Mercado Centenario', calles: 'Av. Barros Arana c/ Sgto. Aldea' },
+  { zona: 'ZOFRI', lat: -20.1875, lng: -70.1438, ubicacion: 'Mall ZOFRI', calles: 'Av. Salvador Allende c/ Recinto ZOFRI' },
+  { zona: 'ZOFRI', lat: -20.1892, lng: -70.1415, ubicacion: 'Perímetro ZOFRI', calles: 'Av. Manuel Bulnes c/ Pasaje 12' },
+  { zona: 'ZOFRI', lat: -20.1855, lng: -70.1455, ubicacion: 'ZOFRI norte', calles: 'Av. Diego Portales c/ Av. Salvador Allende' },
+  { zona: 'Cavancha', lat: -20.2316, lng: -70.1453, ubicacion: 'Cavancha Playa', calles: 'Av. Arturo Prat c/ Los Rieles' },
+  { zona: 'Cavancha', lat: -20.2332, lng: -70.1449, ubicacion: 'Sector pubs Cavancha', calles: 'Filomena Valenzuela c/ Tadeo Haenke' },
+  { zona: 'Cavancha', lat: -20.2298, lng: -70.1471, ubicacion: 'Av. Arturo Prat', calles: 'Av. Arturo Prat c/ Capitán Roberto Pérez' },
+  { zona: 'Playa Brava', lat: -20.2436, lng: -70.1339, ubicacion: 'Mall Plaza Iquique', calles: 'Av. Héroes c/ Av. Diego Portales' },
+  { zona: 'Playa Brava', lat: -20.2530, lng: -70.1370, ubicacion: 'Costanera Brava', calles: 'Av. Costanera c/ Pasaje El Morro' },
+  { zona: 'Playa Brava', lat: -20.2380, lng: -70.1399, ubicacion: 'Estadio Tierra de Campeones', calles: 'Av. Costanera Sur c/ 21 de Mayo' },
+  { zona: 'Playa Brava', lat: -20.2575, lng: -70.1303, ubicacion: 'Universidad Arturo Prat', calles: 'Av. Arturo Prat c/ Pasaje Universidad' },
+  { zona: 'Bajo Molle', lat: -20.2950, lng: -70.1330, ubicacion: 'Bajo Molle sur', calles: 'Ruta A-1 c/ acceso Bajo Molle' },
+  { zona: 'Bajo Molle', lat: -20.3020, lng: -70.1350, ubicacion: 'Bajo Molle dunas', calles: 'Camino Bajo Molle c/ Pasaje Pelícano' },
+  { zona: 'Alto Hospicio', lat: -20.2787, lng: -70.1067, ubicacion: 'La Pampa', calles: 'Av. La Pampa c/ Quebrada Seca' },
+  { zona: 'Alto Hospicio', lat: -20.2845, lng: -70.0975, ubicacion: 'La Tortuga', calles: 'Av. Las Parcelas c/ Av. Pedro Prado' },
+  { zona: 'Alto Hospicio', lat: -20.2720, lng: -70.1020, ubicacion: 'Av. La Pampa norte', calles: 'Av. Las Cabras c/ Los Cóndores' },
+  { zona: 'Alto Hospicio', lat: -20.2910, lng: -70.1010, ubicacion: 'Las Parcelas', calles: 'Av. Las Parcelas c/ Pasaje 5' },
+  { zona: 'Alto Hospicio', lat: -20.2800, lng: -70.1150, ubicacion: 'Conexión vial', calles: 'Av. La Tirana c/ Camino Internacional' },
+];
+
+const SAMPLE_TEMPLATES = [
+  { tipo: 'policial', subtipo: 'robo', desc: 'Robo con violencia, sustracción de vehículo.', priori: 'alta', fuente: 'Carabineros 133' },
+  { tipo: 'policial', subtipo: 'robo', desc: 'Robo en local cerrado, daños a cerradura.', priori: 'media', fuente: 'Carabineros 133' },
+  { tipo: 'policial', subtipo: 'hurto', desc: 'Hurto en local de electrónica.', priori: 'media', fuente: 'Carabineros 133' },
+  { tipo: 'policial', subtipo: 'hurto', desc: 'Detención por hurto en supermercado.', priori: 'baja', fuente: 'Carabineros 133' },
+  { tipo: 'policial', subtipo: 'dvif', desc: 'Denuncia DVIF, agresor presente al arribo de patrulla.', priori: 'alta', fuente: 'Fono Familia 149' },
+  { tipo: 'policial', subtipo: 'dvif', desc: 'DVIF con lesiones, víctima trasladada.', priori: 'alta', fuente: 'Carabineros 133' },
+  { tipo: 'policial', subtipo: 'alcohol_drogas', desc: 'Consumo de alcohol en vía pública, derivado a Carabineros.', priori: 'media', fuente: 'Seguridad Municipal', deriv: 'Carabineros' },
+  { tipo: 'policial', subtipo: 'alcohol_drogas', desc: 'Sospecha de microtráfico, equipo OS7 informado.', priori: 'alta', fuente: 'Denuncia ciudadana', deriv: 'Carabineros' },
+  { tipo: 'emergencia', subtipo: 'cardiaca', desc: 'Ingreso por descompensación cardíaca, paciente en UCI.', priori: 'alta', fuente: 'SAMU 1520' },
+  { tipo: 'emergencia', subtipo: 'accidente', desc: 'Atropello, paciente politraumatizado.', priori: 'alta', fuente: 'SAMU 1520' },
+  { tipo: 'emergencia', subtipo: 'accidente', desc: 'Colisión múltiple con 3 lesionados.', priori: 'alta', fuente: 'SAMU 1520' },
+  { tipo: 'emergencia', subtipo: null, desc: 'Lipotimia en vía pública, paciente estable.', priori: 'media', fuente: 'SAMU 1520' },
+  { tipo: 'vertedero', subtipo: null, desc: 'Depósito ilegal de escombros de construcción.', priori: 'baja', fuente: 'Aseo Municipal' },
+  { tipo: 'vertedero', subtipo: null, desc: 'Microbasural emergente en quebrada.', priori: 'media', fuente: 'Denuncia ciudadana' },
+  { tipo: 'vertedero', subtipo: null, desc: 'Residuos pesqueros sin tratamiento.', priori: 'media', fuente: 'Aseo Municipal' },
+  { tipo: 'vertedero', subtipo: null, desc: 'Quema ilegal de neumáticos.', priori: 'alta', fuente: 'Denuncia ciudadana' },
+  { tipo: 'rina', subtipo: null, desc: 'Altercado entre comerciantes ambulantes.', priori: 'media', fuente: 'Seguridad Municipal' },
+  { tipo: 'rina', subtipo: null, desc: 'Reyerta múltiple a la salida de local nocturno.', priori: 'alta', fuente: 'Carabineros 133' },
+  { tipo: 'rina', subtipo: null, desc: 'Reyerta vecinal por estacionamiento.', priori: 'media', fuente: 'Carabineros 133' },
+  { tipo: 'rina', subtipo: null, desc: 'Altercado entre dos grupos, arma blanca incautada.', priori: 'alta', fuente: 'Carabineros 133' },
+  { tipo: 'transito', subtipo: 'exceso_velocidad', desc: 'Exceso de velocidad detectado por radar.', priori: 'media', fuente: 'Inspección Tránsito',
+    vehiculo: { tipo: 'auto', patente: 'JKWX-23', marca: 'Toyota Yaris', color: 'blanco' } },
+  { tipo: 'transito', subtipo: 'mal_estacionado', desc: 'Vehículo en zona de estacionamiento prohibido.', priori: 'baja', fuente: 'Inspección Tránsito',
+    vehiculo: { tipo: 'camioneta', patente: 'PFRZ-58', marca: 'Mitsubishi L200', color: 'negro' } },
+  { tipo: 'transito', subtipo: 'luz_roja', desc: 'Cruce con semáforo en rojo, foto-multa generada.', priori: 'media', fuente: 'Cámara fija',
+    vehiculo: { tipo: 'auto', patente: 'GHPL-04', marca: 'Hyundai Accent', color: 'gris' } },
+  { tipo: 'transito', subtipo: 'sin_documentos', desc: 'Conductor sin licencia ni permiso de circulación.', priori: 'alta', fuente: 'Carabineros 133',
+    vehiculo: { tipo: 'motocicleta', patente: 'KLBZ-89', marca: 'Honda XR150', color: 'rojo' } },
+  { tipo: 'transito', subtipo: 'no_detenerse', desc: 'No detención ante PARE, riesgo de colisión.', priori: 'media', fuente: 'Carabineros 133',
+    vehiculo: { tipo: 'camioneta', patente: 'RTVK-12', marca: 'Nissan Navara', color: 'plomo' } },
+  { tipo: 'situacion_calle', subtipo: null, desc: 'Persona en situación de calle requiere asistencia.', priori: 'media', fuente: 'DIDECO' },
+  { tipo: 'situacion_calle', subtipo: null, desc: 'Catastro semanal Plan Calle, 4 personas localizadas.', priori: 'baja', fuente: 'DIDECO' },
+  { tipo: 'situacion_calle', subtipo: null, desc: 'Solicitud de albergue por baja temperatura nocturna.', priori: 'alta', fuente: 'Denuncia ciudadana' },
+  { tipo: 'alumbrado', subtipo: null, desc: 'Luminaria pública apagada en intersección crítica.', priori: 'alta', fuente: 'Denuncia ciudadana' },
+  { tipo: 'alumbrado', subtipo: null, desc: 'Poste con luminaria intermitente, requiere recambio.', priori: 'media', fuente: 'Cuadrilla nocturna' },
+  { tipo: 'alumbrado', subtipo: null, desc: 'Tramo completo sin iluminación, 6 postes afectados.', priori: 'alta', fuente: 'Denuncia ciudadana' },
+  { tipo: 'infraestructura', subtipo: null, desc: 'Vereda con socavón, riesgo de caída para peatones.', priori: 'media', fuente: 'Denuncia ciudadana' },
+  { tipo: 'infraestructura', subtipo: null, desc: 'Bache profundo en calzada, daño a vehículos.', priori: 'alta', fuente: 'Denuncia ciudadana' },
+  { tipo: 'infraestructura', subtipo: null, desc: 'Hundimiento de pavimento por pérdida de agua.', priori: 'media', fuente: 'Aguas del Altiplano' },
+];
+
+const RESPONSABLES = {
+  policial: ['Patrulla 04 - Sgto. Morales','Patrulla 11 - Cbo. Ramírez','Patrulla 07 - Sgto. Vega','SIP - Insp. Fuentes','Fono Familia - Of. Núñez'],
+  emergencia: ['Ambulancia 12 - Dra. Reyes','Ambulancia 03 - Dr. Carrasco','Ambulancia 08 - Enf. Soto','Móvil avanzado - Dra. Pizarro'],
+  vertedero: ['Cuadrilla 03 - J. Pérez','Cuadrilla 07 - L. Castro','Inspector ambiental - M. Tapia'],
+  rina: ['Patrulla 04 - Sgto. Morales','Patrulla 11 - Cbo. Ramírez','Seguridad Mun. - P. Henríquez'],
+  transito: ['Inspector 07 - M. González','Inspector 12 - C. Bravo','Carabineros tránsito - Sgto. Aguilar'],
+  situacion_calle: ['DIDECO - L. Vargas','DIDECO - F. Mamani','Trabajador social - A. Riquelme'],
+  alumbrado: ['Cuadrilla alumbrado - R. Soto','Cuadrilla alumbrado - I. Mansilla','Cosmoiluminación - J. Pino'],
+  infraestructura: ['Cuadrilla pavimentos - F. Tapia','SECPLAN - K. Olivares','Cuadrilla obras - D. Salinas'],
+};
+
+const STATES_BY_AGE = {
+  veryRecent: ['pendiente','en_camino'],
+  recent: ['en_camino','en_progreso'],
+  midAge: ['en_progreso','finalizado','derivado'],
+  old: ['finalizado','finalizado','finalizado','cancelado','derivado'],
+};
+
+function randomChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function pad(n) { return String(n).padStart(2, '0'); }
+function dateStr(d) { return d.toISOString().split('T')[0]; }
+
+function jitter(value, amount) { return value + (Math.random() - 0.5) * amount; }
+
+function generateSampleData() {
+  const events = [];
+  const now = new Date();
+  const todayStr = dateStr(now);
+
+  let idCounter = 1;
+
+  // Generate ~110 events spread over last 14 days, denser today
+  for (let daysAgo = 0; daysAgo <= 13; daysAgo++) {
+    const d = new Date(now);
+    d.setDate(d.getDate() - daysAgo);
+    const dStr = dateStr(d);
+    const dayCount = daysAgo === 0 ? 18 : daysAgo === 1 ? 14 : (daysAgo < 7 ? 9 : 5);
+
+    for (let i = 0; i < dayCount; i++) {
+      const tpl = randomChoice(SAMPLE_TEMPLATES);
+      const loc = randomChoice(SAMPLE_LOCATIONS);
+      const hour = Math.floor(Math.random() * 24);
+      // weight events more towards business hours but spread over day
+      const adjustedHour = Math.random() < 0.65 ? (8 + Math.floor(Math.random() * 14)) : hour;
+      const minute = Math.floor(Math.random() * 60);
+
+      let stateKey;
+      if (daysAgo === 0) {
+        const hoursAgo = (now.getHours() - adjustedHour) + (now.getMinutes() - minute) / 60;
+        if (hoursAgo < 0.5) stateKey = randomChoice(STATES_BY_AGE.veryRecent);
+        else if (hoursAgo < 2) stateKey = randomChoice(STATES_BY_AGE.recent);
+        else if (hoursAgo < 6) stateKey = randomChoice(STATES_BY_AGE.midAge);
+        else stateKey = randomChoice(STATES_BY_AGE.old);
+      } else if (daysAgo === 1) {
+        stateKey = randomChoice(['finalizado','finalizado','finalizado','cancelado','derivado']);
+      } else {
+        stateKey = randomChoice(['finalizado','finalizado','finalizado','finalizado','cancelado']);
+      }
+
+      // Force derivado for alcohol_drogas frequently
+      if (tpl.subtipo === 'alcohol_drogas' && Math.random() > 0.5) stateKey = 'derivado';
+
+      events.push({
+        id: idCounter++,
+        fecha: dStr,
+        hora: `${pad(adjustedHour)}:${pad(minute)}`,
+        tipo: tpl.tipo,
+        subtipo: tpl.subtipo,
+        lat: jitter(loc.lat, 0.0015),
+        lng: jitter(loc.lng, 0.0015),
+        zona: loc.zona,
+        ubicacion: loc.ubicacion,
+        calles: loc.calles,
+        descripcion: tpl.desc,
+        prioridad: tpl.priori,
+        estado: stateKey,
+        responsable: stateKey === 'pendiente' ? 'Sin asignar' : randomChoice(RESPONSABLES[tpl.tipo]),
+        fuente: tpl.fuente,
+        derivacion: tpl.deriv || (stateKey === 'derivado' ? 'Carabineros' : null),
+        vehiculo: tpl.vehiculo ? { ...tpl.vehiculo,
+          patente: tpl.vehiculo.patente.split('-')[0] + '-' + pad(Math.floor(Math.random() * 99)) } : null,
+      });
+    }
+  }
+
+  // Sort by date+time desc (most recent first)
+  events.sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  return events;
+}
+
+/* ============================================================
+   DATA LOADING — Google Sheets CSV o sample
+   ============================================================ */
+async function loadData() {
+  if (CONFIG.GOOGLE_SHEET_CSV_URL) {
+    try {
+      const r = await fetch(CONFIG.GOOGLE_SHEET_CSV_URL);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const text = await r.text();
+      const rows = parseCSV(text);
+      const events = rows.map(normalizeFromSheet).filter(e => e && !isNaN(e.lat) && !isNaN(e.lng));
+      events.sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+      const el = document.getElementById('data-source');
+      el.innerHTML = '<span style="color:var(--success)">● </span>Google Sheets conectado · ' + events.length + ' eventos';
+      el.classList.add('connected');
+      return events;
+    } catch (err) {
+      console.error('Error cargando Google Sheets:', err);
+      const el = document.getElementById('data-source');
+      el.innerHTML = '<span style="color:var(--c-emergencia)">● </span>Error sheet · usando datos de muestra';
+      return generateSampleData();
+    }
+  }
+  return generateSampleData();
+}
+
+function parseCSV(text) {
+  const lines = [];
+  let curLine = []; let curField = ''; let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], next = text[i + 1];
+    if (c === '"') {
+      if (inQuotes && next === '"') { curField += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (c === ',' && !inQuotes) { curLine.push(curField); curField = ''; }
+    else if ((c === '\n' || c === '\r') && !inQuotes) {
+      if (c === '\r' && next === '\n') i++;
+      curLine.push(curField); lines.push(curLine); curLine = []; curField = '';
+    } else curField += c;
+  }
+  if (curField || curLine.length) { curLine.push(curField); lines.push(curLine); }
+  if (!lines.length) return [];
+  const headers = lines[0].map(h => h.trim().toLowerCase());
+  return lines.slice(1).filter(l => l.some(c => c && c.trim())).map(line => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (line[i] || '').trim());
+    return obj;
+  });
+}
+
+function normalizeFromSheet(row) {
+  if (!row.tipo) return null;
+  return {
+    id: parseInt(row.id) || Math.random(),
+    fecha: row.fecha,
+    hora: row.hora,
+    tipo: row.tipo.toLowerCase(),
+    subtipo: row.subtipo ? row.subtipo.toLowerCase() : null,
+    lat: parseFloat(row.lat),
+    lng: parseFloat(row.lng),
+    zona: row.zona,
+    ubicacion: row.ubicacion,
+    calles: row.calles,
+    descripcion: row.descripcion,
+    prioridad: (row.prioridad || 'media').toLowerCase(),
+    estado: (row.estado || 'pendiente').toLowerCase().replace(' ', '_'),
+    responsable: row.responsable || 'Sin asignar',
+    fuente: row.fuente || '',
+    derivacion: row.derivacion || null,
+    vehiculo: row.vehiculo_patente ? {
+      tipo: row.vehiculo_tipo, patente: row.vehiculo_patente,
+      marca: row.vehiculo_marca, color: row.vehiculo_color,
+    } : null,
+  };
+}
+
+/* ============================================================
+   DATE / PERIOD helpers
+   ============================================================ */
+function todayDate() { return dateStr(new Date()); }
+function nDaysAgo(n) { const d = new Date(); d.setDate(d.getDate() - n); return dateStr(d); }
+
+function setQuickRange(range) {
+  const today = todayDate();
+  if (range === 'today') { state.filters.dateFrom = today; state.filters.dateTo = today; }
+  else if (range === 'yesterday') {
+    const y = nDaysAgo(1);
+    state.filters.dateFrom = y; state.filters.dateTo = y;
+  }
+  else if (range === '7d') { state.filters.dateFrom = nDaysAgo(6); state.filters.dateTo = today; }
+  else if (range === '30d') { state.filters.dateFrom = nDaysAgo(29); state.filters.dateTo = today; }
+  document.getElementById('date-from').value = state.filters.dateFrom;
+  document.getElementById('date-to').value = state.filters.dateTo;
+  if (state.filters.compareEnabled) recomputeCompareRange();
+}
+
+function recomputeCompareRange() {
+  const from = new Date(state.filters.dateFrom);
+  const to = new Date(state.filters.dateTo);
+  const span = (to - from) / (1000 * 60 * 60 * 24);
+  const compareTo = new Date(from); compareTo.setDate(compareTo.getDate() - 1);
+  const compareFrom = new Date(compareTo); compareFrom.setDate(compareFrom.getDate() - span);
+  state.filters.compareFrom = dateStr(compareFrom);
+  state.filters.compareTo = dateStr(compareTo);
+}
+
+function inDateRange(ev, from, to) {
+  if (!from || !to) return true;
+  return ev.fecha >= from && ev.fecha <= to;
+}
+
+/* ============================================================
+   FILTERING
+   ============================================================ */
+function getFilteredEvents(useCompare = false) {
+  const from = useCompare ? state.filters.compareFrom : state.filters.dateFrom;
+  const to = useCompare ? state.filters.compareTo : state.filters.dateTo;
+  const f = state.filters;
+  return state.events.filter(ev => {
+    if (!inDateRange(ev, from, to)) return false;
+    if (!f.tipos.has(ev.tipo)) return false;
+    if (f.subtipo && ev.subtipo !== f.subtipo) return false;
+    if (f.estado && ev.estado !== f.estado) return false;
+    if (f.prioridad && ev.prioridad !== f.prioridad) return false;
+    if (f.selectedHour !== null && parseInt(ev.hora.split(':')[0]) !== f.selectedHour) return false;
+    if (f.search) {
+      const q = f.search.toLowerCase();
+      const hay = [
+        ev.ubicacion, ev.calles, ev.descripcion, ev.zona, ev.responsable, ev.fuente,
+        TYPE_LABELS[ev.tipo], SUBTIPO_LABELS[ev.subtipo] || '',
+        ev.vehiculo ? ev.vehiculo.patente + ' ' + ev.vehiculo.marca + ' ' + ev.vehiculo.color : ''
+      ].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+/* ============================================================
+   MAP
+   ============================================================ */
+function initMap() {
+  state.map = L.map('map', { center: [-20.245, -70.125], zoom: 13 });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+  }).addTo(state.map);
+  state.markersLayer = L.layerGroup().addTo(state.map);
+  state.heatLayer = L.heatLayer([], {
+    radius: 32, blur: 28, maxZoom: 17, minOpacity: 0.35,
+    gradient: { 0.2: '#3b82f6', 0.45: '#10b981', 0.65: '#f59e0b', 0.85: '#ef4444', 1.0: '#7c2d12' },
+  });
+  state.map.on('zoomend', () => {
+    document.getElementById('map-zoom').textContent = state.map.getZoom();
+  });
+}
+
+function makeIcon(ev) {
+  return L.divIcon({
+    className: '',
+    html: `<div class="alert-marker m-${ev.tipo} s-${ev.estado}">${TYPE_LETTER[ev.tipo]}</div>`,
+    iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -16],
+  });
+}
+
+function popupHTML(ev) {
+  const subtipoBadge = ev.subtipo ? `<span class="subbadge">${SUBTIPO_LABELS[ev.subtipo] || ev.subtipo}</span>` : '';
+  const vehicleHTML = ev.vehiculo ? `
+    <div class="popup-vehicle">
+      <span class="plate">${ev.vehiculo.patente}</span>
+      <span>${ev.vehiculo.marca}</span>
+      <span style="color:var(--fg-muted)">· ${ev.vehiculo.color}</span>
+      <span style="color:var(--fg-subtle); margin-left:auto">${ev.vehiculo.tipo}</span>
+    </div>` : '';
+  const derivHTML = ev.derivacion ? `<span style="color:var(--s-derivado)">→ ${ev.derivacion}</span>` : '';
+  return `
+    <div class="popup-row1">
+      <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap">
+        <span class="badge b-${ev.tipo}">${TYPE_SHORT[ev.tipo]}</span>
+        ${subtipoBadge}
+        <span class="state-badge state-${ev.estado}">${STATE_LABELS[ev.estado]}</span>
+      </div>
+      <span class="popup-time">${ev.hora}</span>
+    </div>
+    <div class="popup-loc">${ev.ubicacion}</div>
+    <div class="popup-streets">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      ${ev.calles}
+    </div>
+    <div class="popup-desc">${ev.descripcion}</div>
+    ${vehicleHTML}
+    <div class="popup-meta-row">
+      <span>${ev.fuente}</span>
+      <span style="${ev.prioridad === 'alta' ? 'color:var(--c-emergencia-fg)' : ''}">prio ${ev.prioridad}</span>
+      ${derivHTML}
+    </div>
+    <div class="popup-meta-row" style="border-top:none; padding-top:4px">
+      <span style="text-transform:none; letter-spacing:0; color:var(--fg-muted)">👮 ${ev.responsable}</span>
+    </div>
+  `;
+}
+
+function updateMap(filtered) {
+  state.markersLayer.clearLayers();
+  state.markers = {};
+  filtered.forEach(ev => {
+    const m = L.marker([ev.lat, ev.lng], { icon: makeIcon(ev) });
+    m.bindPopup(popupHTML(ev), { maxWidth: 320, minWidth: 260 });
+    m.on('click', () => selectEvent(ev.id, false));
+    state.markersLayer.addLayer(m);
+    state.markers[ev.id] = m;
+  });
+  const heatPts = filtered.map(ev => [ev.lat, ev.lng, PRIORITY_WEIGHT[ev.prioridad] || 0.5]);
+  state.heatLayer.setLatLngs(heatPts);
+}
+
+/* ============================================================
+   RENDERING — event list, metrics, charts
+   ============================================================ */
+function renderEventList(filtered) {
+  const list = document.getElementById('event-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:24px; text-align:center; color:var(--fg-muted); font-size:13px">Sin eventos para los filtros actuales.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(ev => {
+    const subBadge = ev.subtipo ? `<span class="subbadge">${SUBTIPO_LABELS[ev.subtipo] || ev.subtipo}</span>` : '';
+    const vehicleHTML = ev.vehiculo ? `
+      <div class="event-vehicle">
+        <span class="plate">${ev.vehiculo.patente}</span>
+        <span class="meta">${ev.vehiculo.marca} · ${ev.vehiculo.color}</span>
+      </div>` : '';
+    const derivHTML = ev.derivacion ? `<span style="color:var(--s-derivado); text-transform:none; letter-spacing:0">→ ${ev.derivacion}</span>` : '';
+    return `
+      <div class="event" data-id="${ev.id}">
+        <div class="event-row1">
+          <span class="event-time">${ev.hora}<span class="when">${ev.fecha === todayDate() ? '· hoy' : '· ' + ev.fecha}</span></span>
+          <div class="event-badges">
+            <span class="badge b-${ev.tipo}">${TYPE_SHORT[ev.tipo]}</span>
+            ${subBadge}
+          </div>
+        </div>
+        <div class="event-loc">${ev.ubicacion}</div>
+        <div class="event-streets">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${ev.calles}
+        </div>
+        <div class="event-desc">${ev.descripcion}</div>
+        ${vehicleHTML}
+        <div class="event-meta">
+          <span class="state-badge state-${ev.estado}">${STATE_LABELS[ev.estado]}</span>
+          <span class="${ev.prioridad === 'alta' ? 'priority-alta' : ''}">prio ${ev.prioridad}</span>
+        </div>
+        <div class="event-meta" style="margin-top:3px">
+          <span class="event-responsable">${ev.responsable}</span>
+          ${derivHTML}
+        </div>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('.event').forEach(el => {
+    el.addEventListener('click', () => selectEvent(parseInt(el.dataset.id), true));
+  });
+  document.getElementById('sidebar-count').textContent = filtered.length;
+}
+
+function selectEvent(id, flyTo) {
+  state.selectedId = id;
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  document.querySelectorAll('.event').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.id) === id);
+  });
+  if (flyTo && state.markers[id]) {
+    state.map.flyTo([ev.lat, ev.lng], 16, { duration: 0.7 });
+    setTimeout(() => state.markers[id] && state.markers[id].openPopup(), 750);
+  }
+  const elEvent = document.querySelector(`.event[data-id="${id}"]`);
+  if (elEvent) {
+    const list = document.getElementById('event-list');
+    list.scrollTo({ top: elEvent.offsetTop - list.offsetTop - 8, behavior: 'smooth' });
+  }
+}
+
+function fmtDelta(curr, prev, lowerIsBetter) {
+  if (prev === 0) {
+    if (curr === 0) return '<span class="delta-flat">— sin cambio</span>';
+    return `<span class="delta-up">+${curr} vs período comparado</span>`;
+  }
+  const diff = curr - prev;
+  const pct = ((diff / prev) * 100).toFixed(0);
+  if (diff === 0) return '<span class="delta-flat">— sin cambio</span>';
+  const up = diff > 0;
+  const cls = (up === !lowerIsBetter) ? 'delta-up' : 'delta-down';
+  return `<span class="${cls}">${up ? '↑' : '↓'} ${Math.abs(pct)}% (${diff > 0 ? '+' : ''}${diff})</span> vs período comparado`;
+}
+
+function renderKPIs(filtered) {
+  const open = filtered.filter(e => ['pendiente','en_camino','en_progreso'].includes(e.estado)).length;
+  const priority = filtered.filter(e => e.prioridad === 'alta').length;
+  const responseTimes = filtered
+    .filter(e => e.estado === 'finalizado')
+    .map(() => 8 + Math.random() * 20); // mock: 8-28 min
+  const avgResp = responseTimes.length ?
+    Math.round(responseTimes.reduce((a,b) => a+b, 0) / responseTimes.length) : 0;
+
+  document.getElementById('kpi-total').textContent = filtered.length;
+  document.getElementById('kpi-open').textContent = open;
+  document.getElementById('kpi-priority').textContent = priority;
+  document.getElementById('kpi-response').textContent = avgResp;
+
+  if (state.filters.compareEnabled) {
+    const compare = getFilteredEvents(true);
+    const openC = compare.filter(e => ['pendiente','en_camino','en_progreso'].includes(e.estado)).length;
+    const priorityC = compare.filter(e => e.prioridad === 'alta').length;
+    document.getElementById('kpi-total-delta').innerHTML = fmtDelta(filtered.length, compare.length, false);
+    document.getElementById('kpi-open-delta').innerHTML = fmtDelta(open, openC, true);
+    document.getElementById('kpi-priority-delta').innerHTML = fmtDelta(priority, priorityC, true);
+    document.getElementById('kpi-response-delta').innerHTML = '<span class="delta-flat">— período comparable</span>';
+  } else {
+    document.getElementById('kpi-total-delta').innerHTML = '<span class="delta-flat">Sin comparación activa</span>';
+    document.getElementById('kpi-open-delta').innerHTML = '<span class="delta-flat">' + open + ' eventos por resolver</span>';
+    document.getElementById('kpi-priority-delta').innerHTML = '<span class="delta-flat">' +
+      ((filtered.length ? Math.round(priority / filtered.length * 100) : 0)) + '% del total</span>';
+    document.getElementById('kpi-response-delta').innerHTML = '<span class="delta-flat">basado en ' + responseTimes.length + ' eventos cerrados</span>';
+  }
+}
+
+function renderTypeCounts(filtered) {
+  const counts = {};
+  Object.keys(TYPE_LABELS).forEach(t => counts[t] = 0);
+  filtered.forEach(e => counts[e.tipo] = (counts[e.tipo] || 0) + 1);
+  Object.keys(counts).forEach(t => {
+    const el = document.querySelector(`.chip-count[data-count="${t}"]`);
+    if (el) el.textContent = counts[t];
+  });
+  // Distribution panel
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(...Object.values(counts), 1);
+  document.getElementById('dist-list').innerHTML = sorted.map(([t, c]) => `
+    <div class="dist-row">
+      <span class="dist-dot" style="background:var(--c-${t})"></span>
+      <div>
+        <div class="dist-name">${TYPE_LABELS[t]}</div>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar"><div class="dist-bar-fill" style="width:${(c/max)*100}%; background:var(--c-${t})"></div></div>
+          <div class="dist-count">${c}</div>
+        </div>
+      </div>
+      <span></span>
+    </div>
+  `).join('');
+}
+
+function renderStatusBoard(filtered) {
+  const counts = { pendiente:0, en_camino:0, en_progreso:0, finalizado:0, cancelado:0, derivado:0 };
+  filtered.forEach(e => counts[e.estado] = (counts[e.estado] || 0) + 1);
+  document.getElementById('status-board').innerHTML = Object.keys(counts).map(s => `
+    <div class="status-card" data-state="${s}">
+      <div class="status-card-label">${STATE_LABELS[s]}</div>
+      <div class="status-card-value">${counts[s]}</div>
+    </div>
+  `).join('');
+}
+
+function renderHourChart(filtered) {
+  const counts = Array(24).fill(0);
+  const byTypeByHour = Array(24).fill(0).map(() => ({}));
+  filtered.forEach(e => {
+    const h = parseInt(e.hora.split(':')[0]);
+    counts[h]++;
+    byTypeByHour[h][e.tipo] = (byTypeByHour[h][e.tipo] || 0) + 1;
+  });
+  const max = Math.max(...counts, 1);
+
+  document.getElementById('hour-chart').innerHTML = counts.map((c, i) => {
+    if (c === 0) return `<div class="hour-bar" data-count="0" data-hour="${i}" style="height: 4%"></div>`;
+    const total = c;
+    const segments = Object.entries(byTypeByHour[i]).map(([tipo, n]) => {
+      const pct = (n / total) * (c / max) * 100;
+      return `<div class="hour-bar-segment" style="background:var(--c-${tipo}); height:${pct}%; width:100%"></div>`;
+    }).join('');
+    return `<div class="hour-bar ${state.filters.selectedHour === i ? 'active' : ''}" data-count="${c}" data-hour="${i}" style="height:${Math.max((c/max)*100, 6)}%; background:transparent" title="${pad(i)}:00 — ${c} eventos">
+      <div class="hour-bar-count">${c}</div>${segments}
+    </div>`;
+  }).join('');
+
+  document.getElementById('hour-axis').innerHTML = counts.map((_, i) => i % 4 === 0 ? `<div>${pad(i)}</div>` : `<div></div>`).join('');
+
+  document.querySelectorAll('.hour-bar').forEach(bar => {
+    bar.addEventListener('click', () => {
+      const h = parseInt(bar.dataset.hour);
+      const count = parseInt(bar.dataset.count);
+      if (count === 0) return;
+      if (state.filters.selectedHour === h) {
+        state.filters.selectedHour = null;
+        document.getElementById('hour-detail').style.display = 'none';
+      } else {
+        state.filters.selectedHour = h;
+        showHourDetail(h);
+      }
+      refresh();
+    });
+  });
+}
+
+function showHourDetail(hour) {
+  const all = state.events.filter(e => {
+    if (!inDateRange(e, state.filters.dateFrom, state.filters.dateTo)) return false;
+    if (!state.filters.tipos.has(e.tipo)) return false;
+    return parseInt(e.hora.split(':')[0]) === hour;
+  }).sort((a, b) => a.hora.localeCompare(b.hora));
+
+  document.getElementById('hour-detail-title').textContent = `${pad(hour)}:00 – ${pad(hour)}:59 · ${all.length} eventos`;
+  const list = document.getElementById('hour-detail-list');
+  if (!all.length) {
+    list.innerHTML = '<div style="color:var(--fg-subtle); font-size:11px; text-align:center; padding:8px">Sin eventos en esta hora.</div>';
+  } else {
+    list.innerHTML = all.map(ev => `
+      <div class="hour-detail-item" data-id="${ev.id}">
+        <span class="hour-detail-time">${ev.hora}</span>
+        <div>
+          <div><span class="badge b-${ev.tipo}">${TYPE_SHORT[ev.tipo]}</span> ${ev.ubicacion}</div>
+          <div class="hour-detail-loc mono">${ev.calles}</div>
+        </div>
+        <span class="state-badge state-${ev.estado}">${STATE_LABELS[ev.estado]}</span>
+      </div>
+    `).join('');
+    list.querySelectorAll('.hour-detail-item').forEach(el => {
+      el.addEventListener('click', () => selectEvent(parseInt(el.dataset.id), true));
+    });
+  }
+  document.getElementById('hour-detail').style.display = 'block';
+}
+
+/* ============================================================
+   MAIN REFRESH
+   ============================================================ */
+function refresh() {
+  const filtered = getFilteredEvents();
+  document.getElementById('visible-count').textContent = filtered.length;
+  document.getElementById('total-count').textContent = state.events.filter(
+    e => inDateRange(e, state.filters.dateFrom, state.filters.dateTo)
+  ).length;
+  updateMap(filtered);
+  renderEventList(filtered);
+  renderKPIs(filtered);
+  renderTypeCounts(filtered);
+  renderStatusBoard(filtered);
+  renderHourChart(filtered);
+  if (state.filters.selectedHour !== null) {
+    showHourDetail(state.filters.selectedHour);
+  }
+}
+
+/* ============================================================
+   EVENT HANDLERS
+   ============================================================ */
+function setupHandlers() {
+  document.querySelectorAll('.chip[data-filter]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const t = chip.dataset.filter;
+      if (state.filters.tipos.has(t)) { state.filters.tipos.delete(t); chip.classList.remove('on'); }
+      else { state.filters.tipos.add(t); chip.classList.add('on'); }
+      refresh();
+    });
+  });
+
+  document.querySelectorAll('.quick-range').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.quick-range').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setQuickRange(btn.dataset.range);
+      refresh();
+    });
+  });
+
+  document.getElementById('date-from').addEventListener('change', e => {
+    state.filters.dateFrom = e.target.value;
+    document.querySelectorAll('.quick-range').forEach(b => b.classList.remove('active'));
+    if (state.filters.compareEnabled) recomputeCompareRange();
+    refresh();
+  });
+  document.getElementById('date-to').addEventListener('change', e => {
+    state.filters.dateTo = e.target.value;
+    document.querySelectorAll('.quick-range').forEach(b => b.classList.remove('active'));
+    if (state.filters.compareEnabled) recomputeCompareRange();
+    refresh();
+  });
+
+  document.getElementById('compare-toggle').addEventListener('click', e => {
+    state.filters.compareEnabled = !state.filters.compareEnabled;
+    e.currentTarget.classList.toggle('active', state.filters.compareEnabled);
+    if (state.filters.compareEnabled) {
+      recomputeCompareRange();
+      e.currentTarget.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Comparando ${state.filters.compareFrom} → ${state.filters.compareTo}`;
+    } else {
+      e.currentTarget.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg> Comparar período`;
+    }
+    refresh();
+  });
+
+  document.getElementById('filter-subtipo').addEventListener('change', e => { state.filters.subtipo = e.target.value; refresh(); });
+  document.getElementById('filter-estado').addEventListener('change', e => { state.filters.estado = e.target.value; refresh(); });
+  document.getElementById('filter-prioridad').addEventListener('change', e => { state.filters.prioridad = e.target.value; refresh(); });
+
+  document.getElementById('search').addEventListener('input', e => {
+    state.filters.search = e.target.value.trim();
+    refresh();
+  });
+
+  document.getElementById('toggle-heat').addEventListener('click', e => {
+    state.heatVisible = !state.heatVisible;
+    if (state.heatVisible) { state.heatLayer.addTo(state.map); e.currentTarget.classList.add('active'); }
+    else { state.map.removeLayer(state.heatLayer); e.currentTarget.classList.remove('active'); }
+  });
+  document.getElementById('toggle-markers').addEventListener('click', e => {
+    state.markersVisible = !state.markersVisible;
+    if (state.markersVisible) { state.map.addLayer(state.markersLayer); e.currentTarget.classList.add('active'); }
+    else { state.map.removeLayer(state.markersLayer); e.currentTarget.classList.remove('active'); }
+  });
+  document.getElementById('center-map').addEventListener('click', () => {
+    state.map.flyTo([-20.245, -70.125], 13, { duration: 0.7 });
+  });
+  document.getElementById('hour-detail-close').addEventListener('click', () => {
+    state.filters.selectedHour = null;
+    document.getElementById('hour-detail').style.display = 'none';
+    refresh();
+  });
+}
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+function tickClock() {
+  const now = new Date();
+  document.getElementById('now-clock').textContent =
+    `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init() {
+  initMap();
+  setupHandlers();
+  setQuickRange('today');
+
+  state.events = await loadData();
+  document.getElementById('loading').style.display = 'none';
+  refresh();
+
+  setInterval(tickClock, 1000); tickClock();
+}
+
+init();
+</script>
+
+</body>
+</html>
