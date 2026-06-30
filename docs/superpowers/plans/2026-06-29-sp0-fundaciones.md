@@ -11,7 +11,7 @@
 ## Global Constraints
 
 - **Node.js:** 24 LTS exacto (`.nvmrc` = `24`). CI usa Node 24.
-- **Gestor de paquetes:** pnpm (fijado vía `corepack use pnpm@latest`); el campo `packageManager` queda escrito por corepack. No usar npm ni yarn.
+- **Gestor de paquetes:** pnpm **9.15.9** (ya instalado en el entorno); fijar `packageManager: "pnpm@9.15.9"` en `package.json`. No usar npm ni yarn, ni cambiar la versión vía corepack (evita descargas/switching). Node 24 está enlazado en `~/.local/bin` (precede a `/usr/bin`), así que toda shell nueva resuelve Node 24.
 - **Versiones piso (verificadas jun-2026):** Next.js `^16.2.0`, React `^19.2.0`, NestJS `^11.0.0`, TypeScript `^5.7.0`, Zod `^4.0.0`, Vitest `^3.0.0`, ESLint `^9.0.0`. Drizzle se **pinea exacto** (`drizzle-orm` y `drizzle-kit` en `1.0.0-rc.4`) por estar en rc; revisar si ya hay `1.0.0` estable al ejecutar y, si existe, subir ambos juntos.
 - **PostgreSQL:** imagen `postgis/postgis:18-3.6`. Extensiones `postgis` y `pgcrypto` habilitadas por init script.
 - **Naming:** carpetas `kebab-case`; archivos `*.service.ts` / `*.repository.ts` / `*.schema.ts`; un responsabilidad por archivo; objetivo ~300-400 líneas máx.
@@ -143,10 +143,10 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 - Consumes: nada.
 - Produces: workspace con scripts `build/lint/typecheck/test`; `tsconfig.base.json` extensible por todos los paquetes (strict mode on).
 
-- [ ] **Step 1: Fijar pnpm vía corepack**
+- [ ] **Step 1: Confirmar pnpm**
 
-Run: `corepack enable && corepack use pnpm@latest`
-Expected: escribe el campo `packageManager` (no editarlo a mano luego).
+Run: `pnpm --version`
+Expected: `9.15.9` (ya instalado). El campo `packageManager` se fija en el `package.json` del Step 2.
 
 - [ ] **Step 2: Crear `package.json` raíz**
 
@@ -154,6 +154,7 @@ Expected: escribe el campo `packageManager` (no editarlo a mano luego).
 {
   "name": "plataforma-alertas",
   "private": true,
+  "packageManager": "pnpm@9.15.9",
   "engines": { "node": ">=24" },
   "scripts": {
     "build": "turbo build",
