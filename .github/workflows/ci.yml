@@ -1,0 +1,27 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:18-3.6
+        env: { POSTGRES_DB: alertas, POSTGRES_USER: alertas, POSTGRES_PASSWORD: alertas_dev }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U alertas -d alertas"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Habilitar extensiones PostGIS/pgcrypto
+        run: PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+      - run: pnpm turbo lint typecheck build test
