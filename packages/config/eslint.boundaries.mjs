@@ -34,6 +34,9 @@ export default {
         rules: [{ target: ["modulo"], allow: "index.*" }],
       },
     ],
-    "boundaries/no-private": ["error", { allowUncles: false }],
+    // "boundaries/no-private" se quitó: con este único type ("modulo") plano
+    // (sin jerarquía anidada de padres/tíos) su regla NoPrivate nunca puede
+    // dispararse, queda inerte. Si en el futuro se introducen módulos anidados
+    // (padre/hijo dentro de src/modules), reevaluar y volver a agregarla.
   },
 };
