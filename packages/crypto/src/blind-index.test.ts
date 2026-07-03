@@ -11,3 +11,19 @@ describe("blindIndex", () => {
     expect(blindIndex("x", randomBytes(32))).not.toBe(blindIndex("x", randomBytes(32)));
   });
 });
+
+describe("blindIndex — separación de dominio (context)", () => {
+  it("el mismo valor y clave con contextos distintos produce digests distintos", () => {
+    const key = randomBytes(32);
+    const rut = blindIndex("12.345.678-9", key, "persona.rut");
+    const telefono = blindIndex("12.345.678-9", key, "persona.telefono");
+    expect(rut).not.toBe(telefono);
+  });
+
+  it("es determinista para el mismo valor, clave y contexto", () => {
+    const key = randomBytes(32);
+    expect(blindIndex("12.345.678-9", key, "persona.rut")).toBe(
+      blindIndex("12.345.678-9", key, "persona.rut"),
+    );
+  });
+});
