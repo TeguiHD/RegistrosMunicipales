@@ -1,3 +1,12 @@
+// Mantener en sync con ../../tsconfig.base.json (raíz del repo): las mismas
+// `compilerOptions` aparecen aquí aplanadas (sin `extends`) porque get-tsconfig
+// (usado por drizzle-kit) resuelve el `extends: "../../tsconfig.base.json"` a
+// través de un symlink de pnpm y calcula la ruta relativa sobre el symlink sin
+// resolver, aterrizando fuera del repo ("File '../../tsconfig.base.json' not
+// found"). tsc/eslint/vitest no tienen este bug; solo drizzle-kit lo tenía.
+// Verificado con `tsc --showConfig`: el resultado final para un consumidor es
+// byte-idéntico al de antes de aplanar. Si cambias una opción aquí, replícala
+// también en tsconfig.base.json (y viceversa).
 {
   "compilerOptions": {
     "target": "ES2023",
