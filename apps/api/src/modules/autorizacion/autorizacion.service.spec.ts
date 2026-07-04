@@ -1,0 +1,29 @@
+import { describe, it, expect } from "vitest";
+import { AutorizacionService } from "./autorizacion.service.js";
+
+const svc = new AutorizacionService();
+
+describe("AutorizacionService (RBAC deny-by-default)", () => {
+  it("digitador puede crear alerta", () => {
+    expect(svc.puede("digitador", { alerta: ["crear"] })).toBe(true);
+  });
+  it("consulta NO puede crear alerta", () => {
+    expect(svc.puede("consulta", { alerta: ["crear"] })).toBe(false);
+  });
+  it("rol desconocido es denegado por defecto", () => {
+    // @ts-expect-error rol inexistente
+    expect(svc.puede("fantasma", { alerta: ["leer"] })).toBe(false);
+  });
+});
+
+describe("AutorizacionService (ABAC alcance)", () => {
+  it("jefe_departamento solo dentro de su departamento", () => {
+    const ctx = { rol: "jefe_departamento" as const, departamentoId: "d1" };
+    expect(svc.dentroDeAlcance(ctx, { departamentoId: "d1" })).toBe(true);
+    expect(svc.dentroDeAlcance(ctx, { departamentoId: "d2" })).toBe(false);
+  });
+  it("supervisor no está acotado por departamento", () => {
+    const ctx = { rol: "supervisor" as const, departamentoId: "d1" };
+    expect(svc.dentroDeAlcance(ctx, { departamentoId: "d2" })).toBe(true);
+  });
+});
