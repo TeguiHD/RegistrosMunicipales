@@ -8,8 +8,10 @@ interface AbacCtx { rol: RolNombre; departamentoId?: string; }
 @Injectable()
 export class AutorizacionService {
   puede(rol: RolNombre, permiso: Permiso): boolean {
+    // Object.hasOwn: claves de la cadena de prototipos ("constructor", "__proto__")
+    // NO son roles — deny-by-default también para strings hostiles de sesión (SP-2).
+    if (!Object.hasOwn(roles, rol)) return false;
     const r = roles[rol];
-    if (!r) return false; // deny-by-default
     return r.authorize(permiso).success;
   }
 

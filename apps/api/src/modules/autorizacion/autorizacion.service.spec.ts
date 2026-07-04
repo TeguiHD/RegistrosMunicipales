@@ -14,6 +14,11 @@ describe("AutorizacionService (RBAC deny-by-default)", () => {
     // @ts-expect-error rol inexistente
     expect(svc.puede("fantasma", { alerta: ["leer"] })).toBe(false);
   });
+  it("claves de la cadena de prototipos son denegadas, no lanzan", () => {
+    expect(svc.puede("constructor" as never, { alerta: ["leer"] })).toBe(false);
+    expect(svc.puede("__proto__" as never, { alerta: ["leer"] })).toBe(false);
+    expect(svc.puede("hasOwnProperty" as never, { alerta: ["leer"] })).toBe(false);
+  });
 });
 
 describe("AutorizacionService (ABAC alcance)", () => {
