@@ -11,4 +11,20 @@ describe("AuditoriaService hash-chain", () => {
     // recomputar con el mismo prev da el mismo hash (determinista)
     expect(svc.calcularHash(h1, { accion: "crear", recurso: "alerta" })).toBe(h2);
   });
+
+  it("liga la atribución (tenant/actor) al hash: distinta identidad, distinto hash; misma identidad, hash determinista", () => {
+    const svc = new AuditoriaService();
+    const base = { accion: "crear", recurso: "alerta" };
+
+    const hTenantA = svc.calcularHash(null, { ...base, tenantId: "tenant-a", actorId: "actor-1" });
+    const hTenantB = svc.calcularHash(null, { ...base, tenantId: "tenant-b", actorId: "actor-1" });
+    const hActor2 = svc.calcularHash(null, { ...base, tenantId: "tenant-a", actorId: "actor-2" });
+
+    // mismo accion/recurso, pero distinto tenantId o actorId => hash distinto
+    expect(hTenantA).not.toBe(hTenantB);
+    expect(hTenantA).not.toBe(hActor2);
+
+    // misma entrada con campos de identidad es determinista
+    expect(svc.calcularHash(null, { ...base, tenantId: "tenant-a", actorId: "actor-1" })).toBe(hTenantA);
+  });
 });
