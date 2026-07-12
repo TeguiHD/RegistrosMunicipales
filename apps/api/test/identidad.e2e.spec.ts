@@ -8,6 +8,7 @@ import { AppModule } from "../src/app.module.js";
 describe("identidad (e2e)", () => {
   let app: INestApplication;
   const email = `t${Date.now()}@iquique.cl`;
+  const password = "S3creto-Iquique!";
 
   beforeAll(async () => {
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -33,7 +34,26 @@ describe("identidad (e2e)", () => {
   it("registra un usuario por email/password", async () => {
     const res = await request(app.getHttpServer())
       .post("/api/auth/sign-up/email")
-      .send({ email, password: "S3creto-Iquique!", name: "Test" });
+      .send({ email, password, name: "Test" });
     expect([200, 201]).toContain(res.status);
+  });
+
+  // Los casos de sign-in dependen del registro anterior (vitest ejecuta los
+  // tests de un archivo en orden secuencial). Es el único camino que ejercita
+  // verifyPassword (argon2id) a través de better-auth de punta a punta.
+  it("inicia sesión con credenciales correctas", async () => {
+    const res = await request(app.getHttpServer())
+      .post("/api/auth/sign-in/email")
+      .send({ email, password });
+    expect(res.status).toBe(200);
+    expect(res.body.user?.email).toBe(email);
+    expect(res.body.token).toBeTruthy();
+  });
+
+  it("rechaza el sign-in con password incorrecta", async () => {
+    const res = await request(app.getHttpServer())
+      .post("/api/auth/sign-in/email")
+      .send({ email, password: "incorrecta-123!" });
+    expect(res.status).toBe(401);
   });
 });
