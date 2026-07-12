@@ -1,3 +1,9 @@
+// Mantener en sync con packages/config/tsconfig.lib.json: ese archivo embebe
+// (aplanadas, sin `extends`) las mismas `compilerOptions` que las de aquí,
+// porque get-tsconfig (usado por drizzle-kit) resuelve un `extends` de dos
+// saltos a través de un symlink de pnpm sin resolverlo primero, y calcula la
+// ruta relativa sobre el symlink, aterrizando fuera del repo. Si cambias una
+// opción en este archivo, replícala también en tsconfig.lib.json.
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {

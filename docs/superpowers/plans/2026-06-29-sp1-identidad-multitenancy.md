@@ -8,6 +8,13 @@
 
 **Tech Stack:** Better Auth 1.6.x (`drizzleAdapter`, plugin `organization`, `createAccessControl`), `@node-rs/argon2`, `node:crypto` (AES-256-GCM, HMAC-SHA256), Drizzle ORM 1.0.0-rc, PostgreSQL RLS, NestJS 11, Vitest.
 
+> **Adaptación al entorno (2026-07-03, pre-ejecución):**
+> 1. **Drizzle se mantiene en `1.0.0-rc.4`** — verificado en registry: el tag `latest` de npm sigue siendo 0.45.x, no existe 1.0.0 estable aún.
+> 2. **`@better-auth/cli`**: el plan pedía `^1.6.0`, pero el CLI se versiona aparte del core; su última es **1.4.21** → usar `^1.4.21`. `better-auth` core `^1.6.0` (resuelve 1.6.23) confirmado.
+> 3. Se agrega **Task 0** (migrar `salud` → `src/modules/` + retirar fixtures alfa/beta), decisión aprobada en el cierre de SP-0 y anunciada en `AGENTS.md`.
+> 4. Se agrega **Task 11** (CI aplica migraciones + RLS antes de los tests): sin esto, las Tasks 5/6/8/10 dejan el CI rojo tras el merge, violando el criterio de cierre.
+> 5. Entorno: contenedores vía Podman rootless (`DOCKER_HOST=unix:///run/user/1000/podman/podman.sock` para `docker compose`); `docker exec` del plan puede requerir `podman exec` o el DOCKER_HOST exportado.
+
 ## Global Constraints
 
 - Hereda **todas** las restricciones globales de SP-0 (Node 24, pnpm, versiones piso, naming, Screaming Architecture, commits con trailer).
@@ -36,6 +43,25 @@
 | `apps/api/src/modules/identidad/` | Monta el handler de Better Auth en NestJS |
 | `apps/api/src/modules/autorizacion/` | Guard RBAC deny-by-default + scaffolding ABAC |
 | `packages/db/src/seed.ts` | Seed idempotente: Iquique + admin_municipal |
+
+---
+
+### Task 0: Migrar `salud` a `src/modules/` y retirar fixtures de boundaries (adaptación post-SP-0)
+
+**Files:**
+- Move (git mv): `apps/api/src/salud/` → `apps/api/src/modules/salud/`
+- Delete: `apps/api/src/modules/alfa/`, `apps/api/src/modules/beta/`
+- Modify: `apps/api/src/app.module.ts` (ruta del import)
+
+**Interfaces:**
+- Produces: el dominio real `salud` queda gobernado por la regla `boundaries/entry-point` (patrón `src/modules/*`); desaparecen los fixtures sintéticos. `AGENTS.md` ya describe este estado final.
+
+- [ ] **Step 1: Mover `salud` con `git mv` (historial preservado) y crear su `index.ts` público** que re-exporte `SaludModule`.
+- [ ] **Step 2: Actualizar el import en `app.module.ts`** a `./modules/salud/index.js`.
+- [ ] **Step 3: Borrar `modules/alfa` y `modules/beta`** (`git rm -r`).
+- [ ] **Step 4: Verificación RED transitoria del boundary**: crear temporalmente `src/modules/tmp-check/index.ts` importando un internal de `salud` (p.ej. `../salud/salud.controller.js`), correr `pnpm lint` en `apps/api` y confirmar que FALLA con `boundaries/entry-point`; luego eliminar `tmp-check` y confirmar que PASA. Capturar ambas salidas.
+- [ ] **Step 5: Pipeline completo verde**: `pnpm turbo lint typecheck build test` desde la raíz.
+- [ ] **Step 6: Commit** — `refactor(api): migrar salud a src/modules y retirar fixtures de boundaries` con el trailer estándar.
 
 ---
 
@@ -1080,6 +1106,22 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 
 ---
 
+### Task 11: CI aplica migraciones y RLS antes de los tests (adaptación)
+
+**Files:**
+- Modify: `.github/workflows/ci.yml`
+
+**Interfaces:**
+- Consumes: migraciones Drizzle de `packages/db` + SQL crudo `9001_rls_departamento.sql` / `9002_auditoria_append_only.sql`.
+- Produces: CI donde los tests de RLS/tenant/seed/e2e corren contra una BD con schema, `app_role` y políticas aplicadas — pipeline verde en runner fresco.
+
+- [ ] **Step 1: Agregar pasos al workflow después de habilitar extensiones**: (a) `pnpm --filter @plataforma/db db:migrate` con `DATABASE_URL` del servicio; (b) aplicar los SQL crudos `packages/db/drizzle/9001*.sql` y `9002*.sql` vía `psql`; (c) exportar `APP_DATABASE_URL=postgres://app_role:app_dev@localhost:5432/alertas` y `BETTER_AUTH_SECRET` (valor dummy de CI) en el `env` del job.
+- [ ] **Step 2: Validar sintaxis YAML** (one-liner python3 de SP-0).
+- [ ] **Step 3: Reproducir la secuencia localmente** contra el contenedor (mismo orden que CI) y correr `pnpm turbo lint typecheck build test` en verde.
+- [ ] **Step 4: Commit** — `ci: migraciones y rls aplicadas antes de los tests` con el trailer estándar.
+
+---
+
 ## Criterio de cierre de SP-1
 
 - [ ] `pnpm turbo lint typecheck build test` en verde en todo el monorepo.
@@ -1089,6 +1131,8 @@ Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
 - [ ] Bitácora append-only: UPDATE/DELETE rechazados por la BD; hash-chain válido.
 - [ ] Autorización deny-by-default: rol sin permiso → denegado; ABAC acota a `jefe_departamento`.
 - [ ] Seed idempotente crea Iquique + `admin_municipal`.
+- [ ] `salud` vive en `src/modules/` sin fixtures sintéticos; boundaries gobiernan módulos reales (Task 0).
+- [ ] CI aplica migraciones + RLS antes de los tests; workflow reproducible localmente (Task 11).
 
 ## Self-Review (cobertura del spec)
 

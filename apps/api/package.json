@@ -16,13 +16,18 @@
     "@nestjs/platform-express": "^11.0.0",
     "reflect-metadata": "^0.2.0",
     "rxjs": "^7.8.0",
-    "@plataforma/db": "workspace:*"
+    "@plataforma/db": "workspace:*",
+    "@plataforma/auth": "workspace:*",
+    "better-auth": "^1.6.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.0",
     "@plataforma/config": "workspace:*",
+    "@types/express": "^5.0.0",
+    "@types/supertest": "^6.0.0",
+    "supertest": "^7.0.0",
     "vitest": "^3.0.0",
     "eslint": "^9.0.0",
     "typescript": "^5.7.0"

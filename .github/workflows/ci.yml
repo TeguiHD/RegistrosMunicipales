@@ -16,6 +16,8 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas
+      APP_DATABASE_URL: postgres://app_role:app_dev@localhost:5432/alertas
+      BETTER_AUTH_SECRET: ci-secret-no-productivo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,4 +26,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Habilitar extensiones PostGIS/pgcrypto
         run: PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+      - name: Aplicar migraciones y RLS
+        run: |
+          pnpm --filter @plataforma/db db:migrate
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9001_rls_departamento.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9002_auditoria_append_only.sql
       - run: pnpm turbo lint typecheck build test
