@@ -18,3 +18,9 @@ out/
 .DS_Store
 *.log
 coverage/
+
+# Documentos internos de negocio (estrategia/precios — no publicar en repo público)
+docs/negocio/
+
+# Artefactos locales de herramientas
+.playwright-mcp/
