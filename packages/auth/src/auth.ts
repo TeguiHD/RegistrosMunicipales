@@ -5,17 +5,7 @@ import { hashPassword, verifyPassword } from "@plataforma/crypto";
 import { createDbClient } from "@plataforma/db";
 import * as schema from "@plataforma/db/schema";
 import { ac, roles } from "./permissions.js";
-
-// Fallback SOLO fuera de producción: en prod la ausencia de la variable debe reventar
-// el arranque (fail-fast), nunca degradar a un valor conocido/inseguro.
-function envODevFallback(nombre: string, valorDev: string): string {
-  const valor = process.env[nombre];
-  if (valor) return valor;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(`${nombre} es obligatoria en producción`);
-  }
-  return valorDev;
-}
+import { envODevFallback } from "./env.js";
 
 const url = envODevFallback("DATABASE_URL", "postgres://alertas:alertas_dev@localhost:5432/alertas");
 const { db } = createDbClient(url);
@@ -40,6 +30,8 @@ export const auth = betterAuth({
       ac,
       roles,
       schema: { organization: { additionalFields: { comuna: { type: "string" }, region: { type: "string" } } } },
+      // Los tenants municipales se provisionan por seed/ops, jamás self-service; el default del plugin es `true`.
+      allowUserToCreateOrganization: false,
     }),
   ],
 });

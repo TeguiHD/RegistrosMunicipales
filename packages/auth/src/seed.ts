@@ -1,24 +1,13 @@
 import { APIError } from "better-auth";
 import { createDbClient } from "@plataforma/db";
 import { auth } from "./auth.js";
-
-// Fallback SOLO fuera de producción: mismo patrón que `envODevFallback` en
-// auth.ts (no se reexporta desde ahí porque no forma parte de la API pública
-// del módulo — se replica localmente para no acoplar ambos archivos).
-function envODevFallback(nombre: string, valorDev: string): string {
-  const valor = process.env[nombre];
-  if (valor) return valor;
-  if (process.env.NODE_ENV === "production") {
-    throw new Error(`${nombre} es obligatoria en producción`);
-  }
-  return valorDev;
-}
+import { envODevFallback } from "./env.js";
 
 const ADMIN_EMAIL = "admin@iquique.cl";
 const ADMIN_PASS = envODevFallback("SEED_ADMIN_PASSWORD", "Iquique-Admin-2026!");
 
 export async function seed(): Promise<{ tenantId: string; adminEmail: string }> {
-  const url = process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas";
+  const url = envODevFallback("DATABASE_URL", "postgres://alertas:alertas_dev@localhost:5432/alertas");
   const { sql } = createDbClient(url);
   try {
     // Usuario admin (idempotente): si ya existe, better-auth responde con un
