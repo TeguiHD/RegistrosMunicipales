@@ -15,7 +15,7 @@ El schema fuente vive en `../src/schema/` y `drizzle.config.ts` lo lista como
 **array explícito de archivos** (no directorio — el barrel `index.ts` duplicaría
 tablas): toda tabla nueva debe agregarse a ese array.
 
-## 2. SQL crudo fuera del journal: `9001_*.sql` y `9002_*.sql`
+## 2. SQL crudo fuera del journal: `9001_*.sql`–`9007_*.sql`
 
 Roles, RLS, políticas, triggers y constraints que drizzle-kit no modela.
 **NO los aplica `db:migrate`** — se aplican con psql, como rol *owner*
@@ -31,7 +31,7 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9006_rls_satelite
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9007_rls_remate.sql
 ```
 
-Ambos son **idempotentes** (guards `IF NOT EXISTS` / `CREATE OR REPLACE`):
+Todos son **idempotentes** (guards `IF NOT EXISTS` / `CREATE OR REPLACE`):
 re-aplicarlos es seguro. El CI hace exactamente esta secuencia sobre una base
 fresca en cada PR (`.github/workflows/ci.yml`).
 
