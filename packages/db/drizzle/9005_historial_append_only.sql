@@ -21,4 +21,8 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_constraint WHERE conname = 'historial_tenant_no_vacio') THEN
     ALTER TABLE public.custodia_estado_historial ADD CONSTRAINT historial_tenant_no_vacio CHECK (tenant_id <> '');
   END IF;
+  IF NOT EXISTS (SELECT FROM pg_constraint WHERE conname = 'historial_estado_valido') THEN
+    ALTER TABLE public.custodia_estado_historial ADD CONSTRAINT historial_estado_valido
+      CHECK (estado IN ('ingresado','apto_remate','entregado','rematado','dev_placa','subasta'));
+  END IF;
 END $$;

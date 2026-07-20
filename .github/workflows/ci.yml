@@ -31,4 +31,9 @@ jobs:
           pnpm --filter @plataforma/db db:migrate
           PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9001_rls_departamento.sql
           PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9002_auditoria_append_only.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9003_rls_catalogos.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9004_rls_custodia.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9005_historial_append_only.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9006_rls_satelites.sql
+          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9007_rls_remate.sql
       - run: pnpm turbo lint typecheck build test

@@ -5,7 +5,7 @@ import { ESTADOS_CUSTODIA, TRASLADO_POR } from "./estado.js";
 const uuid = z.uuid();
 
 export const crearCustodiaSchema = z.object({
-  nIngreso: z.number().int().nonnegative(),
+  nIngreso: z.number().int().nonnegative().max(2147483647),
   fechaIngreso: z.iso.datetime(),
   patente: patenteSchema.optional(),
   tipoId: uuid.optional(),

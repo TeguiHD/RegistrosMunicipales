@@ -60,19 +60,21 @@ describe("aislamiento RLS de catálogos de custodia", () => {
   });
 
   it("el tenant A no ve items de remate del tenant B", async () => {
+    let remateId!: string;
+    let custodiaId!: string;
     await withTenant(sql, B, async (tx) => {
       const filasRemate = await tx`INSERT INTO remate (tenant_id, nombre) VALUES (${B}, '2° REMATE 2026') RETURNING id`;
-      const remateId = filasRemate[0]?.id as string;
+      remateId = filasRemate[0]?.id as string;
       const filasCustodia = await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${B}, 999300, now()) RETURNING id`;
-      const custodiaId = filasCustodia[0]?.id as string;
+      custodiaId = filasCustodia[0]?.id as string;
       await tx`INSERT INTO remate_item (tenant_id, remate_id, custodia_id, n_orden) VALUES (${B}, ${remateId}, ${custodiaId}, 1)`;
     });
     const rows = await withTenant(sql, A, async (tx) => tx`SELECT id FROM remate_item`);
     expect(rows.length).toBe(0);
     await withTenant(sql, B, async (tx) => {
-      await tx`DELETE FROM remate_item WHERE tenant_id = ${B}`;
-      await tx`DELETE FROM custodia WHERE n_ingreso = 999300`;
-      await tx`DELETE FROM remate WHERE nombre = '2° REMATE 2026'`;
+      await tx`DELETE FROM remate_item WHERE remate_id = ${remateId} AND custodia_id = ${custodiaId}`;
+      await tx`DELETE FROM custodia WHERE id = ${custodiaId}`;
+      await tx`DELETE FROM remate WHERE id = ${remateId}`;
     });
   });
 });
