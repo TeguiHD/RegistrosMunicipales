@@ -45,4 +45,17 @@ describe("aislamiento RLS de catálogos de custodia", () => {
     expect(rows.length).toBe(0);
     await withTenant(sql, B, async (tx) => { await tx`DELETE FROM custodia WHERE n_ingreso = 999001`; });
   });
+
+  it("el tenant A no ve al propietario (PII) del tenant B", async () => {
+    const cid = await withTenant(sql, B, async (tx) => {
+      const filas = await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${B}, 999200, now()) RETURNING id`;
+      const custodiaId = filas[0]?.id as string;
+      await tx`INSERT INTO propietario (tenant_id, custodia_id, nombre_cifrado, rut_cifrado, rut_bidx) VALUES (${B}, ${custodiaId}, 'x', 'y', 'z')`;
+      return custodiaId;
+    });
+    const rows = await withTenant(sql, A, async (tx) => tx`SELECT custodia_id FROM propietario`);
+    expect(rows.some((r) => r.custodia_id === cid)).toBe(false);
+    await withTenant(sql, B, async (tx) => { await tx`DELETE FROM propietario WHERE custodia_id = ${cid}`; });
+    await withTenant(sql, B, async (tx) => { await tx`DELETE FROM custodia WHERE n_ingreso = 999200`; });
+  });
 });
