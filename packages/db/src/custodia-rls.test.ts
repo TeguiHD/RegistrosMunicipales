@@ -36,4 +36,13 @@ describe("aislamiento RLS de catálogos de custodia", () => {
     const rows = await sql`SELECT * FROM marca`;
     expect(rows.length).toBe(0);
   });
+
+  it("el tenant A no puede leer una custodia del tenant B", async () => {
+    await withTenant(sql, B, async (tx) => {
+      await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${B}, 999001, now())`;
+    });
+    const rows = await withTenant(sql, A, async (tx) => tx`SELECT n_ingreso FROM custodia WHERE n_ingreso = 999001`);
+    expect(rows.length).toBe(0);
+    await withTenant(sql, B, async (tx) => { await tx`DELETE FROM custodia WHERE n_ingreso = 999001`; });
+  });
 });
