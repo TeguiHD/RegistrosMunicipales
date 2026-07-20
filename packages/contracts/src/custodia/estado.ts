@@ -19,7 +19,7 @@ export const TRASLADO_POR = [
 
 export type TrasladoPor = (typeof TRASLADO_POR)[number];
 
-/** Transiciones válidas. Los estados ausentes como clave-origen son terminales. */
+/** Transiciones válidas. Los estados terminales aparecen como clave con lista vacía. */
 export const TRANSICIONES: Record<EstadoCustodia, readonly EstadoCustodia[]> = {
   ingresado: ["apto_remate", "entregado", "dev_placa"],
   apto_remate: ["subasta", "entregado", "dev_placa"],

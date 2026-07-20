@@ -21,4 +21,15 @@ describe("esTransicionValida", () => {
   it("rechaza un salto ilegal (ingresado → rematado)", () => {
     expect(esTransicionValida("ingresado", "rematado")).toBe(false);
   });
+  it("permite apto_remate → entregado y apto_remate → dev_placa", () => {
+    expect(esTransicionValida("apto_remate", "entregado")).toBe(true);
+    expect(esTransicionValida("apto_remate", "dev_placa")).toBe(true);
+  });
+  it("permite subasta → rematado", () => {
+    expect(esTransicionValida("subasta", "rematado")).toBe(true);
+  });
+  it("rechaza transiciones desde estados terminales", () => {
+    expect(esTransicionValida("dev_placa", "apto_remate")).toBe(false);
+    expect(esTransicionValida("rematado", "subasta")).toBe(false);
+  });
 });

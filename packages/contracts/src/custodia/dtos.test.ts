@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { crearCustodiaSchema } from "./dtos.js";
+import { crearCustodiaSchema, actualizarCustodiaSchema } from "./dtos.js";
 
 const base = {
   nIngreso: 12571,
@@ -16,7 +16,12 @@ describe("crearCustodiaSchema", () => {
     expect(r.estadoActual).toBe("ingresado"); // default
   });
   it("acepta patente ausente (SIN PPU)", () => {
-    const { patente, ...sinPatente } = base;
+    const sinPatente = {
+      nIngreso: 12571,
+      fechaIngreso: "2026-07-18T14:00:00.000Z",
+      conLlave: true,
+      trasladoPor: "municipio",
+    };
     expect(crearCustodiaSchema.safeParse(sinPatente).success).toBe(true);
   });
   it("rechaza patente inválida", () => {
@@ -27,5 +32,12 @@ describe("crearCustodiaSchema", () => {
   });
   it("rechaza nIngreso no entero", () => {
     expect(crearCustodiaSchema.safeParse({ ...base, nIngreso: 1.5 }).success).toBe(false);
+  });
+});
+
+describe("actualizarCustodiaSchema", () => {
+  it("no inyecta estadoActual en una actualización parcial que no lo menciona", () => {
+    const r = actualizarCustodiaSchema.parse({ observaciones: "hola", version: 3 });
+    expect("estadoActual" in r).toBe(false);
   });
 });

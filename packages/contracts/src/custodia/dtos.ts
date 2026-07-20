@@ -32,7 +32,11 @@ export const crearCustodiaSchema = z.object({
 export type CrearCustodia = z.infer<typeof crearCustodiaSchema>;
 
 // Actualización: todo opcional salvo el control de concurrencia optimista.
+// estadoActual queda excluido a propósito: los cambios de estado solo
+// deben ocurrir vía el flujo de transición validado (esTransicionValida),
+// nunca como un campo más de un PATCH parcial.
 export const actualizarCustodiaSchema = crearCustodiaSchema
+  .omit({ estadoActual: true })
   .partial()
   .extend({ version: z.number().int().nonnegative() });
 
