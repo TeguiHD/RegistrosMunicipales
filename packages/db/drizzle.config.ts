@@ -12,6 +12,7 @@ export default defineConfig({
     "./src/schema/custodia-catalogos.ts",
     "./src/schema/custodia.ts",
     "./src/schema/custodia-satelites.ts",
+    "./src/schema/remate.ts",
   ],
   out: "./drizzle",
   dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas" },

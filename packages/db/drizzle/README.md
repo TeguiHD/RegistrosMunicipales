@@ -24,6 +24,11 @@ Roles, RLS, políticas, triggers y constraints que drizzle-kit no modela.
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9001_rls_departamento.sql
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9002_auditoria_append_only.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9003_rls_catalogos.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9004_rls_custodia.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9005_historial_append_only.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9006_rls_satelites.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/drizzle/9007_rls_remate.sql
 ```
 
 Ambos son **idempotentes** (guards `IF NOT EXISTS` / `CREATE OR REPLACE`):
@@ -39,3 +44,8 @@ Contenido:
   aislamiento en `departamento` + `CHECK (tenant_id <> '')`.
 - **9002**: bitácora `bitacora_auditoria` append-only — GRANT solo SELECT/INSERT,
   REVOKE UPDATE/DELETE/TRUNCATE, trigger que rechaza mutaciones, RLS + CHECK.
+- **9003**: RLS forzada + política de aislamiento en los 8 catálogos de custodia.
+- **9004**: RLS forzada en `custodia` + CHECK de `estado_actual` válido.
+- **9005**: `custodia_estado_historial` append-only (GRANT SELECT/INSERT, trigger anti-mutación, REVOKE TRUNCATE).
+- **9006**: RLS forzada en satélites (`propietario`, `pago_arancel`, `entrega`, `adjunto`).
+- **9007**: RLS forzada en `remate` y `remate_item`.
