@@ -1093,7 +1093,7 @@ En `packages/db/src/custodia-rls.test.ts`, añadir dentro del `describe`:
       await tx`INSERT INTO propietario (tenant_id, custodia_id, nombre_cifrado, rut_cifrado, rut_bidx) VALUES (${B}, ${c.id}, 'x', 'y', 'z')`;
       return c.id as string;
     });
-    const rows = await withTenant(sql, A, async (tx) => tx`SELECT id FROM propietario`);
+    const rows = await withTenant(sql, A, async (tx) => tx`SELECT custodia_id FROM propietario`);
     expect(rows.some((r) => r.custodia_id === cid)).toBe(false);
     await withTenant(sql, B, async (tx) => { await tx`DELETE FROM propietario WHERE custodia_id = ${cid}`; });
     await withTenant(sql, B, async (tx) => { await tx`DELETE FROM custodia WHERE n_ingreso = 999200`; });
