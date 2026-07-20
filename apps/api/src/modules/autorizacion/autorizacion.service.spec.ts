@@ -11,8 +11,15 @@ describe("AutorizacionService (RBAC deny-by-default)", () => {
     expect(svc.puede("consulta", { alerta: ["crear"] })).toBe(false);
   });
   it("rol desconocido es denegado por defecto", () => {
-    // @ts-expect-error rol inexistente
     expect(svc.puede("fantasma", { alerta: ["leer"] })).toBe(false);
+  });
+  it("una membresía multirrol usa la unión de permisos de Better Auth", () => {
+    expect(
+      svc.puede("consulta,digitador", { custodia: ["crear"] }),
+    ).toBe(true);
+    expect(
+      svc.puede("fantasma,consulta", { custodia: ["crear"] }),
+    ).toBe(false);
   });
   it("claves de la cadena de prototipos son denegadas, no lanzan", () => {
     expect(svc.puede("constructor" as never, { alerta: ["leer"] })).toBe(false);

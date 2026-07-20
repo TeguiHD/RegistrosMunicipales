@@ -49,8 +49,11 @@ export class SesionGuard implements CanActivate {
     }
 
     const rol =
-      typeof miembro.role === "string" ? miembro.role.trim() : "";
+      miembro && typeof miembro.role === "string"
+        ? miembro.role.trim()
+        : "";
     if (
+      !miembro ||
       miembro.organizationId !== tenantId ||
       miembro.userId !== session.userId ||
       !rol

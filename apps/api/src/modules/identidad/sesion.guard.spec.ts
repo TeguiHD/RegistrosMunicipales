@@ -31,11 +31,11 @@ async function createFixture(options: GuardFixtureOptions = {}) {
     void input;
     if (options.memberError !== undefined) throw options.memberError;
     return (
-      options.member ?? {
+      options.member === undefined ? {
         userId: "user-1",
         organizationId: "tenant-1",
         role: "digitador",
-      }
+      } : options.member
     );
   });
   const moduleRef = await Test.createTestingModule({
@@ -120,6 +120,7 @@ describe("SesionGuard", () => {
       "rol ausente",
       { userId: "user-1", organizationId: "tenant-1", role: null },
     ],
+    ["miembro ausente", null],
   ])("lanza 401 si el miembro no coincide por %s", async (_caso, member) => {
     const { guard } = await createFixture({ member });
 
