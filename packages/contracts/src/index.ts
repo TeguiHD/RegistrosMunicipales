@@ -1,2 +1,4 @@
-// Punto de entrada público, intencionalmente vacío: los DTOs/Zod compartidos llegan en SP-2.
-export {};
+export * from "./chile/rut.js";
+export * from "./chile/patente.js";
+export * from "./custodia/estado.js";
+export * from "./custodia/dtos.js";
