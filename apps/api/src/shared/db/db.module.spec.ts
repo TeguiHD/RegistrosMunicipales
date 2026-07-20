@@ -57,4 +57,23 @@ describe("DbModule", () => {
       });
     }
   });
+
+  it("falla cerrado si APP_DATABASE_URL apunta a un rol privilegiado", async () => {
+    const appDatabaseUrlOriginal = process.env["APP_DATABASE_URL"];
+    process.env["APP_DATABASE_URL"] =
+      process.env["DATABASE_URL"] ??
+      "postgres://alertas:alertas_dev@localhost:5432/alertas";
+
+    try {
+      await expect(
+        Test.createTestingModule({ imports: [DbModule] }).compile(),
+      ).rejects.toThrow(/APP_DATABASE_URL.*app_role/i);
+    } finally {
+      if (appDatabaseUrlOriginal === undefined) {
+        delete process.env["APP_DATABASE_URL"];
+      } else {
+        process.env["APP_DATABASE_URL"] = appDatabaseUrlOriginal;
+      }
+    }
+  });
 });
