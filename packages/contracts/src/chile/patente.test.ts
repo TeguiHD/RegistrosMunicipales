@@ -17,6 +17,9 @@ describe("esPatenteValida", () => {
   it("acepta moto (2 letras + 3 dígitos)", () => {
     expect(esPatenteValida("AB123")).toBe(true);
   });
+  it("acepta moto nueva (3 letras + 2 dígitos)", () => {
+    expect(esPatenteValida("ABC12")).toBe(true);
+  });
   it("rechaza formato inválido", () => {
     expect(esPatenteValida("12ABCD")).toBe(false);
   });
