@@ -14,11 +14,15 @@
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
-    "reflect-metadata": "^0.2.0",
-    "rxjs": "^7.8.0",
-    "@plataforma/db": "workspace:*",
     "@plataforma/auth": "workspace:*",
-    "better-auth": "^1.6.0"
+    "@plataforma/contracts": "workspace:*",
+    "@plataforma/crypto": "workspace:*",
+    "@plataforma/db": "workspace:*",
+    "better-auth": "^1.6.0",
+    "express": "^5.0.0",
+    "postgres": "^3.4.0",
+    "reflect-metadata": "^0.2.0",
+    "rxjs": "^7.8.0"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.0",
