@@ -1,0 +1,39 @@
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import postgres from "postgres";
+import { withTenant } from "./tenant-context.js";
+
+const appUrl = process.env.APP_DATABASE_URL ?? "postgres://app_role:app_dev@localhost:5432/alertas";
+const sql = postgres(appUrl, { max: 5 });
+
+const A = "tenant-cv-a";
+const B = "tenant-cv-b";
+
+beforeAll(async () => {
+  await withTenant(sql, A, async (tx) => { await tx`INSERT INTO marca (tenant_id, nombre) VALUES (${A}, 'TOYOTA-A')`; });
+  await withTenant(sql, B, async (tx) => { await tx`INSERT INTO marca (tenant_id, nombre) VALUES (${B}, 'TOYOTA-B')`; });
+});
+afterAll(async () => {
+  await withTenant(sql, A, async (tx) => { await tx`DELETE FROM marca WHERE nombre = 'TOYOTA-A'`; });
+  await withTenant(sql, B, async (tx) => { await tx`DELETE FROM marca WHERE nombre = 'TOYOTA-B'`; });
+  await sql.end();
+});
+
+describe("aislamiento RLS de catálogos de custodia", () => {
+  it("el tenant A solo ve su marca", async () => {
+    const rows = await withTenant(sql, A, async (tx) => tx`SELECT nombre FROM marca`);
+    expect(rows.length).toBeGreaterThanOrEqual(1);
+    expect(rows.every((r) => r.nombre.endsWith("A"))).toBe(true);
+    expect(rows.some((r) => r.nombre.endsWith("B"))).toBe(false);
+  });
+
+  it("A no puede insertar una marca marcada como del tenant B (WITH CHECK)", async () => {
+    await expect(
+      withTenant(sql, A, async (tx) => { await tx`INSERT INTO marca (tenant_id, nombre) VALUES (${B}, 'intruso')`; }),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it("sin contexto de tenant no se ve ninguna marca", async () => {
+    const rows = await sql`SELECT * FROM marca`;
+    expect(rows.length).toBe(0);
+  });
+});
