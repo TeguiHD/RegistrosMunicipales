@@ -42,15 +42,7 @@ export const roles = {
     usuario: ["crear", "leer", "actualizar", "desactivar"],
     catalogo: ["leer", "gestionar"],
     auditoria: ["leer"],
-    custodia: [
-      "crear",
-      "leer",
-      "actualizar",
-      "cambiar_estado",
-      "registrar_pago",
-      "registrar_entrega",
-      "gestionar_catalogo",
-    ],
+    custodia: ["leer", "gestionar_catalogo"],
   }),
   dpo: ac.newRole({
     cumplimiento: ["leer", "gestionar_arco", "gestionar_brecha"],

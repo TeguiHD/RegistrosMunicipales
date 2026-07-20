@@ -16,7 +16,7 @@ type RolNombre = keyof typeof roles;
 
 const MATRIZ_CUSTODIA = {
   super_admin: ACCIONES_CUSTODIA,
-  admin_municipal: ACCIONES_CUSTODIA,
+  admin_municipal: ["leer", "gestionar_catalogo"],
   dpo: ["leer"],
   supervisor: ACCIONES_CUSTODIA,
   operador: ["leer", "cambiar_estado"],
