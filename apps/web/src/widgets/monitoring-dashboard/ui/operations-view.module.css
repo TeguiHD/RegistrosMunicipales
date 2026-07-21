@@ -1,0 +1,403 @@
+.operations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, hsl(0 0% 100%));
+}
+
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid var(--border, hsl(30 6% 88%));
+}
+
+.cardHeader h2,
+.cardHeader p {
+  margin: 0;
+}
+
+.cardHeader h2 {
+  color: var(--foreground, hsl(20 14% 10%));
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardHeader p:not(.overline) {
+  margin-top: 3px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.75rem;
+}
+
+.overline {
+  margin-bottom: 4px !important;
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.mapTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.mapTools button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: var(--surface, hsl(0 0% 100%));
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    color 160ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+.mapTools button:hover,
+.mapTools .toolActive {
+  border-color: var(--border-strong, hsl(30 6% 72%));
+  color: var(--foreground, hsl(20 14% 10%));
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.mapTools .toolActive {
+  box-shadow: inset 0 -2px 0 var(--foreground, hsl(20 14% 10%));
+}
+
+.mapTools svg {
+  width: 16px;
+  height: 16px;
+}
+
+.map {
+  position: relative;
+  height: 390px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      104deg,
+      color-mix(in srgb, var(--surface-3) 72%, #9bc9cf) 0 32%,
+      transparent 32%
+    ),
+    var(--surface-2, hsl(40 10% 95%));
+}
+
+.ocean {
+  position: absolute;
+  inset: 0 66% 0 0;
+  background:
+    radial-gradient(
+      circle at 78% 16%,
+      rgb(255 255 255 / 20%) 0 1px,
+      transparent 2px
+    ),
+    color-mix(
+      in srgb,
+      var(--category-situacion-calle, #1d8ea5) 16%,
+      var(--surface-2)
+    );
+}
+
+.coastline {
+  position: absolute;
+  z-index: 1;
+  top: -8%;
+  bottom: -8%;
+  left: 31%;
+  width: 8%;
+  border-left: 3px solid
+    color-mix(
+      in srgb,
+      var(--category-situacion-calle, #1d8ea5) 48%,
+      var(--border)
+    );
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+
+.streetGrid {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.72;
+  background:
+    repeating-linear-gradient(
+      18deg,
+      transparent 0 25px,
+      color-mix(in srgb, var(--border-strong) 42%, transparent) 26px 28px,
+      transparent 29px 52px
+    ),
+    repeating-linear-gradient(
+      98deg,
+      transparent 0 31px,
+      color-mix(in srgb, var(--border) 58%, transparent) 32px 34px,
+      transparent 35px 63px
+    );
+  transform: rotate(-7deg);
+}
+
+.road {
+  position: absolute;
+  z-index: 1;
+  height: 7px;
+  border: 1px solid
+    color-mix(in srgb, var(--workflow-en-progreso, #bd790e) 35%, var(--border));
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--workflow-en-progreso, #bd790e) 14%,
+    var(--surface-3)
+  );
+}
+
+.roadNorth {
+  top: 27%;
+  left: 28%;
+  width: 54%;
+  transform: rotate(18deg);
+}
+
+.roadCentral {
+  top: 52%;
+  left: 26%;
+  width: 66%;
+  transform: rotate(-22deg);
+}
+
+.roadSouth {
+  top: 73%;
+  left: 35%;
+  width: 52%;
+  transform: rotate(31deg);
+}
+
+.zone {
+  position: absolute;
+  z-index: 1;
+  color: color-mix(in srgb, var(--muted-foreground) 64%, transparent);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+}
+
+.zoneZofri {
+  top: 11%;
+  left: 42%;
+}
+.zoneCentro {
+  top: 36%;
+  left: 47%;
+}
+.zoneCavancha {
+  top: 58%;
+  left: 43%;
+}
+.zoneBrava {
+  top: 78%;
+  left: 55%;
+}
+
+.densityLayer,
+.markerLayer {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.densityLayer span {
+  position: absolute;
+  left: var(--map-x);
+  top: var(--map-y);
+  width: var(--density-size);
+  height: var(--density-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--event-color) 42%, transparent) 0,
+    transparent 68%
+  );
+  transform: translate(-50%, -50%);
+  filter: blur(3px);
+}
+
+.markerLayer button {
+  position: absolute;
+  left: var(--map-x);
+  top: var(--map-y);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.markerLayer button > span {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 3px solid var(--surface, white);
+  border-radius: 50%;
+  color: var(--event-fg, white);
+  background: var(--event-color);
+  box-shadow:
+    0 3px 10px rgb(0 0 0 / 22%),
+    0 0 0 2px var(--status-color);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition:
+    width 160ms ease-out,
+    height 160ms ease-out,
+    box-shadow 160ms ease-out;
+}
+
+.markerLayer button:hover > span,
+.markerLayer .markerSelected > span {
+  width: 37px;
+  height: 37px;
+  box-shadow:
+    0 5px 16px rgb(0 0 0 / 28%),
+    0 0 0 4px color-mix(in srgb, var(--foreground) 68%, transparent);
+}
+
+.mapPrompt {
+  position: absolute;
+  z-index: 4;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong, hsl(30 6% 78%));
+  border-radius: var(--radius-md, 8px);
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
+  backdrop-filter: blur(10px);
+  font-size: 0.75rem;
+}
+
+.mapPrompt svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.mapPrompt span {
+  display: grid;
+  gap: 2px;
+}
+
+.mapPrompt strong {
+  color: var(--foreground, hsl(20 14% 10%));
+  font-weight: 600;
+}
+
+.mapFooter {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+  font-size: 0.6875rem;
+}
+
+.mapFooter span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mapFooter svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mapTools button:focus-visible,
+.markerLayer button:focus-visible {
+  z-index: 5;
+  outline: 3px solid var(--foreground, hsl(20 14% 10%));
+  outline-offset: 2px;
+}
+
+@media (min-width: 48rem) {
+  .map {
+    height: 500px;
+  }
+  .mapPrompt {
+    left: auto;
+    max-width: 330px;
+  }
+}
+
+@media (min-width: 72rem) {
+  .operations {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 16px;
+  }
+
+  .map {
+    height: 560px;
+  }
+}
+
+@media (max-width: 36rem) {
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .mapTools {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .mapTools button {
+    flex: 1;
+  }
+
+  .mapFooter span:last-child {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapTools button,
+  .markerLayer button > span {
+    transition: none;
+  }
+}

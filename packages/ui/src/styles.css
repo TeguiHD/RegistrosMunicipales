@@ -1,0 +1,404 @@
+:root {
+  color-scheme: light;
+
+  /* Identidad visual contractual del DEMO: neutros cálidos, no SaaS azul. */
+  --bg: hsl(40 14% 97%);
+  --surface: hsl(0 0% 100%);
+  --surface-2: hsl(40 10% 95%);
+  --surface-3: hsl(40 8% 91%);
+  --border: hsl(30 6% 88%);
+  --border-strong: hsl(30 6% 78%);
+  --fg: hsl(20 14% 10%);
+  --fg-muted: hsl(20 6% 38%);
+  --fg-subtle: hsl(20 6% 42%);
+  --accent: hsl(20 14% 10%);
+  --accent-fg: hsl(40 14% 97%);
+  --ring: hsl(20 14% 10% / 0.22);
+  --focus-ring: hsl(217 88% 36%);
+  --danger: hsl(355 78% 42%);
+  --danger-bg: hsl(355 78% 95%);
+  --warning: hsl(32 92% 30%);
+  --warning-bg: hsl(32 92% 94%);
+  --success: hsl(145 65% 29%);
+  --success-bg: hsl(145 65% 94%);
+
+  /* Alias semánticos consumidos por todas las superficies. */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--fg-muted);
+  --subtle-foreground: var(--fg-subtle);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-fg);
+  --input: var(--border-strong);
+
+  /* Taxonomía de alertas del DEMO. */
+  --c-policial: hsl(217 88% 42%);
+  --c-policial-bg: hsl(217 88% 95%);
+  --c-policial-fg: hsl(217 88% 25%);
+  --c-policial-on: hsl(0 0% 100%);
+  --c-emergencia: hsl(355 78% 48%);
+  --c-emergencia-bg: hsl(355 78% 95%);
+  --c-emergencia-fg: hsl(355 78% 30%);
+  --c-emergencia-on: hsl(0 0% 100%);
+  --c-vertedero: hsl(32 92% 42%);
+  --c-vertedero-bg: hsl(32 92% 94%);
+  --c-vertedero-fg: hsl(32 92% 28%);
+  --c-vertedero-on: hsl(20 14% 10%);
+  --c-rina: hsl(15 72% 45%);
+  --c-rina-bg: hsl(15 72% 95%);
+  --c-rina-fg: hsl(15 72% 28%);
+  --c-rina-on: hsl(0 0% 100%);
+  --c-transito: hsl(280 60% 48%);
+  --c-transito-bg: hsl(280 60% 95%);
+  --c-transito-fg: hsl(280 60% 30%);
+  --c-transito-on: hsl(0 0% 100%);
+  --c-situacion-calle: hsl(190 70% 38%);
+  --c-situacion-calle-bg: hsl(190 70% 94%);
+  --c-situacion-calle-fg: hsl(190 70% 22%);
+  --c-situacion-calle-on: hsl(20 14% 10%);
+  --c-alumbrado: hsl(48 90% 41%);
+  --c-alumbrado-bg: hsl(48 90% 94%);
+  --c-alumbrado-fg: hsl(48 90% 23%);
+  --c-alumbrado-on: hsl(20 14% 10%);
+  --c-infraestructura: hsl(0 0% 38%);
+  --c-infraestructura-bg: hsl(0 0% 93%);
+  --c-infraestructura-fg: hsl(0 0% 22%);
+  --c-infraestructura-on: hsl(0 0% 100%);
+  --category-policial: var(--c-policial);
+  --category-policial-bg: var(--c-policial-bg);
+  --category-policial-fg: var(--c-policial-fg);
+  --category-policial-on: var(--c-policial-on);
+  --category-emergencia: var(--c-emergencia);
+  --category-emergencia-bg: var(--c-emergencia-bg);
+  --category-emergencia-fg: var(--c-emergencia-fg);
+  --category-emergencia-on: var(--c-emergencia-on);
+  --category-vertedero: var(--c-vertedero);
+  --category-vertedero-bg: var(--c-vertedero-bg);
+  --category-vertedero-fg: var(--c-vertedero-fg);
+  --category-vertedero-on: var(--c-vertedero-on);
+  --category-rina: var(--c-rina);
+  --category-rina-bg: var(--c-rina-bg);
+  --category-rina-fg: var(--c-rina-fg);
+  --category-rina-on: var(--c-rina-on);
+  --category-transito: var(--c-transito);
+  --category-transito-bg: var(--c-transito-bg);
+  --category-transito-fg: var(--c-transito-fg);
+  --category-transito-on: var(--c-transito-on);
+  --category-situacion-calle: var(--c-situacion-calle);
+  --category-situacion-calle-bg: var(--c-situacion-calle-bg);
+  --category-situacion-calle-fg: var(--c-situacion-calle-fg);
+  --category-situacion-calle-on: var(--c-situacion-calle-on);
+  --category-alumbrado: var(--c-alumbrado);
+  --category-alumbrado-bg: var(--c-alumbrado-bg);
+  --category-alumbrado-fg: var(--c-alumbrado-fg);
+  --category-alumbrado-on: var(--c-alumbrado-on);
+  --category-infraestructura: var(--c-infraestructura);
+  --category-infraestructura-bg: var(--c-infraestructura-bg);
+  --category-infraestructura-fg: var(--c-infraestructura-fg);
+  --category-infraestructura-on: var(--c-infraestructura-on);
+
+  /* Workflow operativo compartido por Monitor y Custodia. */
+  --s-pendiente: hsl(30 6% 48%);
+  --s-pendiente-bg: hsl(30 6% 94%);
+  --s-en-camino: hsl(217 88% 46%);
+  --s-en-camino-bg: hsl(217 88% 95%);
+  --s-en-progreso: hsl(38 90% 42%);
+  --s-en-progreso-bg: hsl(38 90% 94%);
+  --s-finalizado: hsl(145 65% 36%);
+  --s-finalizado-bg: hsl(145 65% 94%);
+  --s-cancelado: hsl(0 0% 42%);
+  --s-cancelado-bg: hsl(0 0% 93%);
+  --s-derivado: hsl(280 60% 44%);
+  --s-derivado-bg: hsl(280 60% 95%);
+  --workflow-pendiente: var(--s-pendiente);
+  --workflow-pendiente-bg: var(--s-pendiente-bg);
+  --workflow-en-camino: var(--s-en-camino);
+  --workflow-en-camino-bg: var(--s-en-camino-bg);
+  --workflow-en-progreso: var(--s-en-progreso);
+  --workflow-en-progreso-bg: var(--s-en-progreso-bg);
+  --workflow-finalizado: var(--s-finalizado);
+  --workflow-finalizado-bg: var(--s-finalizado-bg);
+  --workflow-cancelado: var(--s-cancelado);
+  --workflow-cancelado-bg: var(--s-cancelado-bg);
+  --workflow-derivado: var(--s-derivado);
+  --workflow-derivado-bg: var(--s-derivado-bg);
+
+  --custodia-ingresado: var(--s-en-camino);
+  --custodia-ingresado-bg: var(--s-en-camino-bg);
+  --custodia-ingresado-fg: hsl(217 88% 27%);
+  --custodia-apto-remate: var(--s-en-progreso);
+  --custodia-apto-remate-bg: var(--s-en-progreso-bg);
+  --custodia-apto-remate-fg: hsl(38 90% 24%);
+  --custodia-subasta: var(--s-derivado);
+  --custodia-subasta-bg: var(--s-derivado-bg);
+  --custodia-subasta-fg: hsl(280 60% 28%);
+  --custodia-entregado: var(--s-finalizado);
+  --custodia-entregado-bg: var(--s-finalizado-bg);
+  --custodia-entregado-fg: hsl(145 65% 23%);
+  --custodia-rematado: hsl(280 60% 36%);
+  --custodia-rematado-bg: hsl(280 60% 93%);
+  --custodia-rematado-fg: hsl(280 60% 25%);
+  --custodia-dev-placa: var(--s-cancelado);
+  --custodia-dev-placa-bg: var(--s-cancelado-bg);
+  --custodia-dev-placa-fg: hsl(0 0% 27%);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --r-sm: var(--radius-sm);
+  --r-md: var(--radius-md);
+  --r-lg: var(--radius-lg);
+  --shadow-float: 0 12px 32px hsl(20 14% 10% / 0.1);
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --content-max: 1480px;
+  --visual-viewport-height: 100dvh;
+  --visual-viewport-offset-top: 0px;
+  --keyboard-inset: 0px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: hsl(20 8% 7%);
+  --surface: hsl(20 8% 10%);
+  --surface-2: hsl(20 8% 13%);
+  --surface-3: hsl(20 8% 16%);
+  --border: hsl(20 6% 18%);
+  --border-strong: hsl(20 6% 28%);
+  --fg: hsl(40 10% 95%);
+  --fg-muted: hsl(40 6% 68%);
+  --fg-subtle: hsl(40 6% 64%);
+  --accent: hsl(40 10% 95%);
+  --accent-fg: hsl(20 8% 7%);
+  --ring: hsl(40 10% 95% / 0.24);
+  --focus-ring: hsl(217 88% 72%);
+  --danger: hsl(355 78% 64%);
+  --danger-bg: hsl(355 60% 16%);
+  --warning: hsl(38 90% 64%);
+  --warning-bg: hsl(38 60% 18%);
+  --success: hsl(145 65% 64%);
+  --success-bg: hsl(145 50% 18%);
+  --c-policial-bg: hsl(217 60% 16%);
+  --c-policial-fg: hsl(217 88% 80%);
+  --c-emergencia-bg: hsl(355 60% 16%);
+  --c-emergencia-fg: hsl(355 78% 82%);
+  --c-vertedero-bg: hsl(32 60% 16%);
+  --c-vertedero-fg: hsl(32 92% 80%);
+  --c-rina-bg: hsl(15 50% 16%);
+  --c-rina-fg: hsl(15 72% 80%);
+  --c-transito-bg: hsl(280 50% 18%);
+  --c-transito-fg: hsl(280 70% 82%);
+  --c-situacion-calle-bg: hsl(190 50% 16%);
+  --c-situacion-calle-fg: hsl(190 70% 78%);
+  --c-alumbrado-bg: hsl(48 60% 16%);
+  --c-alumbrado-fg: hsl(48 90% 78%);
+  --c-infraestructura-bg: hsl(0 0% 20%);
+  --c-infraestructura-fg: hsl(0 0% 80%);
+  --s-pendiente-bg: hsl(30 6% 20%);
+  --s-en-camino-bg: hsl(217 60% 18%);
+  --s-en-progreso-bg: hsl(38 60% 18%);
+  --s-finalizado-bg: hsl(145 50% 18%);
+  --s-cancelado-bg: hsl(0 0% 20%);
+  --s-derivado-bg: hsl(280 50% 18%);
+  --custodia-rematado-bg: hsl(280 50% 18%);
+  --custodia-ingresado-fg: hsl(217 88% 82%);
+  --custodia-apto-remate-fg: hsl(38 90% 80%);
+  --custodia-subasta-fg: hsl(280 70% 84%);
+  --custodia-entregado-fg: hsl(145 65% 80%);
+  --custodia-rematado-fg: hsl(280 70% 84%);
+  --custodia-dev-placa-fg: hsl(0 0% 84%);
+  --shadow-float: 0 16px 40px hsl(0 0% 0% / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: hsl(20 8% 7%);
+    --surface: hsl(20 8% 10%);
+    --surface-2: hsl(20 8% 13%);
+    --surface-3: hsl(20 8% 16%);
+    --border: hsl(20 6% 18%);
+    --border-strong: hsl(20 6% 28%);
+    --fg: hsl(40 10% 95%);
+    --fg-muted: hsl(40 6% 68%);
+    --fg-subtle: hsl(40 6% 64%);
+    --accent: hsl(40 10% 95%);
+    --accent-fg: hsl(20 8% 7%);
+    --ring: hsl(40 10% 95% / 0.24);
+    --focus-ring: hsl(217 88% 72%);
+    --danger: hsl(355 78% 64%);
+    --danger-bg: hsl(355 60% 16%);
+    --warning: hsl(38 90% 64%);
+    --warning-bg: hsl(38 60% 18%);
+    --success: hsl(145 65% 64%);
+    --success-bg: hsl(145 50% 18%);
+    --c-policial-bg: hsl(217 60% 16%);
+    --c-policial-fg: hsl(217 88% 80%);
+    --c-emergencia-bg: hsl(355 60% 16%);
+    --c-emergencia-fg: hsl(355 78% 82%);
+    --c-vertedero-bg: hsl(32 60% 16%);
+    --c-vertedero-fg: hsl(32 92% 80%);
+    --c-rina-bg: hsl(15 50% 16%);
+    --c-rina-fg: hsl(15 72% 80%);
+    --c-transito-bg: hsl(280 50% 18%);
+    --c-transito-fg: hsl(280 70% 82%);
+    --c-situacion-calle-bg: hsl(190 50% 16%);
+    --c-situacion-calle-fg: hsl(190 70% 78%);
+    --c-alumbrado-bg: hsl(48 60% 16%);
+    --c-alumbrado-fg: hsl(48 90% 78%);
+    --c-infraestructura-bg: hsl(0 0% 20%);
+    --c-infraestructura-fg: hsl(0 0% 80%);
+    --s-pendiente-bg: hsl(30 6% 20%);
+    --s-en-camino-bg: hsl(217 60% 18%);
+    --s-en-progreso-bg: hsl(38 60% 18%);
+    --s-finalizado-bg: hsl(145 50% 18%);
+    --s-cancelado-bg: hsl(0 0% 20%);
+    --s-derivado-bg: hsl(280 50% 18%);
+    --custodia-rematado-bg: hsl(280 50% 18%);
+    --custodia-ingresado-fg: hsl(217 88% 82%);
+    --custodia-apto-remate-fg: hsl(38 90% 80%);
+    --custodia-subasta-fg: hsl(280 70% 84%);
+    --custodia-entregado-fg: hsl(145 65% 80%);
+    --custodia-rematado-fg: hsl(280 70% 84%);
+    --custodia-dev-placa-fg: hsl(0 0% 84%);
+    --shadow-float: 0 16px 40px hsl(0 0% 0% / 0.3);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border: var(--border-strong);
+    --fg-muted: var(--fg);
+    --fg-subtle: var(--fg);
+    --ring: currentColor;
+    --focus-ring: currentColor;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--bg);
+  scroll-padding-block: 5rem calc(var(--keyboard-inset) + 5rem);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--fg);
+  background: var(--bg);
+  font-family:
+    var(--font-sans, "IBM Plex Sans"),
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+[role="button"],
+a,
+label,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: hsl(20 14% 10% / 0.08);
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:where(input, select, textarea) {
+  scroll-margin-block: 7rem calc(var(--keyboard-inset) + 7rem);
+}
+
+::selection {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+
+.mono,
+.tabular {
+  font-family:
+    var(--font-mono, "IBM Plex Mono"), ui-monospace, SFMono-Regular, Consolas,
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (max-width: 699px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --fg: #111;
+    --fg-muted: #333;
+    --border: #bbb;
+  }
+
+  body {
+    background: #fff;
+  }
+}

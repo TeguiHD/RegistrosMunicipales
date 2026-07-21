@@ -1,0 +1,200 @@
+.history {
+  display: flex;
+  min-height: 450px;
+  max-height: 640px;
+  flex-direction: column;
+}
+
+.resultCount {
+  display: grid;
+  min-width: 32px;
+  height: 26px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: var(--surface-2, hsl(40 10% 95%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+}
+
+.eventList {
+  flex: 1;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.eventList li + li {
+  border-top: 1px solid var(--border, hsl(30 6% 88%));
+}
+
+.eventList button {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  gap: 5px;
+  padding: 13px 14px;
+  border: 0;
+  border-left: 3px solid transparent;
+  color: var(--foreground, hsl(20 14% 10%));
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out;
+}
+
+.eventList button:hover,
+.eventList .eventSelected {
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.eventList .eventSelected {
+  border-left-color: var(--event-color);
+}
+
+.eventTopline,
+.eventFooter,
+.streets,
+.categoryBadge,
+.workflowBadge {
+  display: flex;
+  align-items: center;
+}
+
+.eventTopline,
+.eventFooter {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eventTopline time {
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+}
+
+.categoryBadge,
+.workflowBadge {
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.categoryBadge {
+  padding: 3px 7px;
+  color: var(--foreground, hsl(20 14% 10%));
+  background: color-mix(in srgb, var(--event-color) 14%, var(--surface));
+}
+
+.categoryBadge > span,
+.workflowBadge > span {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.categoryBadge > span {
+  background: var(--event-color);
+}
+.workflowBadge > span {
+  background: var(--status-color);
+}
+
+.eventList button > strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.streets {
+  gap: 5px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+}
+
+.streets svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.description {
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.eventFooter {
+  margin-top: 3px;
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.workflowBadge {
+  padding: 3px 0;
+  color: var(--foreground, hsl(20 14% 10%));
+}
+
+.unit {
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+  font-size: 0.6875rem;
+}
+
+.emptyState {
+  display: grid;
+  min-height: 300px;
+  flex: 1;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  padding: 24px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  text-align: center;
+}
+
+.emptyState svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+}
+
+.emptyState strong {
+  color: var(--foreground, hsl(20 14% 10%));
+  font-size: 0.875rem;
+}
+
+.emptyState p {
+  max-width: 30ch;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.eventList button:focus-visible {
+  z-index: 5;
+  outline: 3px solid var(--foreground, hsl(20 14% 10%));
+  outline-offset: 2px;
+}
+
+@media (min-width: 72rem) {
+  .history {
+    height: 640px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eventList button {
+    transition: none;
+  }
+}

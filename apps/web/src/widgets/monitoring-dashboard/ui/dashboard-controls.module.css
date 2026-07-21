@@ -1,0 +1,410 @@
+.periodPanel,
+.filterPanel {
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, hsl(0 0% 100%));
+}
+
+.periodPanel {
+  display: grid;
+  gap: 16px;
+  padding: 14px;
+}
+
+.periodHeading,
+.filterTitle,
+.filterHeader,
+.periodActions,
+.presetGroup,
+.dateRange,
+.inputFrame {
+  display: flex;
+  align-items: center;
+}
+
+.periodHeading {
+  gap: 10px;
+}
+
+.periodHeading > svg,
+.filterTitle > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+}
+
+.periodHeading h2,
+.filterTitle h2 {
+  margin: 0;
+  color: var(--foreground, hsl(20 14% 10%));
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.periodHeading p {
+  margin: 2px 0 0;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.75rem;
+}
+
+.periodActions {
+  min-width: 0;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.presetGroup {
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-md, 8px);
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.presetGroup button,
+.compareButton,
+.categoryScroller button,
+.clearButton {
+  min-height: 44px;
+  border: 1px solid transparent;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color 160ms ease-out,
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+.presetGroup button {
+  min-width: 58px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.presetGroup button:hover,
+.clearButton:hover:not(:disabled),
+.categoryScroller button:hover {
+  color: var(--foreground, hsl(20 14% 10%));
+  background: var(--surface-3, hsl(40 8% 91%));
+}
+
+.presetGroup .controlActive {
+  border-color: var(--border-strong, hsl(30 6% 78%));
+  color: var(--surface, hsl(0 0% 100%));
+  background: var(--foreground, hsl(20 14% 10%));
+}
+
+.compareButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.compareButton svg {
+  width: 15px;
+  height: 15px;
+}
+
+.compareButton.controlActive {
+  border-color: var(--border-strong, hsl(30 6% 72%));
+  color: var(--foreground, hsl(20 14% 10%));
+  background: var(--surface-2, hsl(40 10% 95%));
+  box-shadow: inset 0 -2px 0 var(--foreground, hsl(20 14% 10%));
+}
+
+.dateRange {
+  min-width: 0;
+  gap: 8px;
+}
+
+.dateRange label,
+.searchField,
+.selectGrid label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dateRange input,
+.selectGrid select {
+  min-height: 44px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--foreground, hsl(20 14% 10%));
+  background: var(--surface, hsl(0 0% 100%));
+  padding: 0 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.dateArrow {
+  align-self: flex-end;
+  padding-bottom: 12px;
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+}
+
+.filterPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px;
+}
+
+.filterHeader {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filterTitle {
+  gap: 8px;
+}
+
+.clearButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.75rem;
+}
+
+.clearButton svg {
+  width: 15px;
+  height: 15px;
+}
+
+.clearButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.inputFrame {
+  min-width: 0;
+  min-height: 44px;
+  gap: 8px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface, hsl(0 0% 100%));
+  padding: 0 11px;
+}
+
+.inputFrame:focus-within {
+  border-color: var(--border-strong, hsl(30 6% 70%));
+  box-shadow: 0 0 0 3px var(--focus-ring, hsl(217 88% 36%));
+}
+
+.inputFrame svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+}
+
+.inputFrame input {
+  min-width: 0;
+  width: 100%;
+  height: 42px;
+  border: 0;
+  outline: 0;
+  color: var(--foreground, hsl(20 14% 10%));
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.inputFrame input::placeholder {
+  color: var(--subtle-foreground, hsl(20 6% 45%));
+  opacity: 1;
+}
+
+.categoryFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.categoryFieldset legend {
+  margin-bottom: 5px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.categoryScroller {
+  display: flex;
+  max-width: 100%;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 5px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+
+.categoryScroller button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  padding: 0 11px;
+  border-color: var(--border, hsl(30 6% 88%));
+  border-radius: 999px;
+  scroll-snap-align: start;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.categoryScroller .categoryActive {
+  border-color: color-mix(in srgb, var(--chip-color) 62%, var(--border));
+  color: var(--foreground, hsl(20 14% 10%));
+  background: color-mix(in srgb, var(--chip-color) 10%, var(--surface));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--chip-color) 22%, transparent);
+}
+
+.categoryDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--chip-color);
+}
+
+.categoryCount {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: var(--surface-3, hsl(40 8% 91%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+}
+
+.selectGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.selectGrid select {
+  width: 100%;
+  cursor: pointer;
+}
+
+.presetGroup button:focus-visible,
+.compareButton:focus-visible,
+.categoryScroller button:focus-visible,
+.clearButton:focus-visible,
+.dateRange input:focus-visible,
+.selectGrid select:focus-visible {
+  outline: 3px solid var(--foreground, hsl(20 14% 10%));
+  outline-offset: 2px;
+}
+
+@media (max-width: 699px) {
+  .dateRange {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dateRange label,
+  .dateRange input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .dateArrow {
+    display: none;
+  }
+
+  .periodPanel input,
+  .periodPanel select,
+  .periodPanel textarea,
+  .filterPanel input,
+  .filterPanel select,
+  .filterPanel textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 359px) {
+  .dateRange {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .compareButton {
+    width: 100%;
+  }
+}
+
+@media (min-width: 42rem) {
+  .periodPanel {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .periodActions {
+    justify-content: flex-end;
+  }
+
+  .selectGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .filterPanel {
+    grid-template-columns: minmax(240px, 0.65fr) minmax(0, 1.35fr);
+    align-items: end;
+  }
+
+  .filterHeader {
+    grid-column: 1 / -1;
+  }
+
+  .selectGrid {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .categoryScroller {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presetGroup button,
+  .compareButton,
+  .categoryScroller button,
+  .clearButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,286 @@
+.detailToolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detailToolbar > div {
+  display: grid;
+  gap: 8px;
+}
+
+.recordHero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--cw-border);
+  border-top: 3px solid var(--cw-accent);
+  border-radius: var(--radius-lg, 20px);
+  background: var(--cw-surface);
+}
+
+.vehicleMonogram {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: var(--radius-md, 14px);
+  color: var(--cw-accent-fg);
+  background: var(--cw-accent);
+}
+
+.recordHero h2 {
+  font-size: clamp(1.28rem, 4vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.heroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.recordHero > dl {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cw-border);
+}
+
+.recordHero dt,
+.dataList dt,
+.narrativeCard dt {
+  color: var(--cw-subtle);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.recordHero dd {
+  margin-top: 3px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.annulmentPanel {
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--cw-danger) 35%, var(--cw-border));
+  color: var(--cw-danger);
+  background: var(--cw-danger-bg);
+}
+
+.annulmentPanel strong {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.annulmentPanel p {
+  margin-top: 4px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.detailGrid {
+  display: grid;
+  gap: 10px;
+}
+
+.detailCard,
+.narrativeCard,
+.timelineCard {
+  padding: 16px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-md, 14px);
+  background: var(--cw-surface);
+}
+
+.detailCardTitle,
+.narrativeCard > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--cw-muted);
+}
+
+.detailCardTitle h3,
+.narrativeCard h3 {
+  color: var(--cw-fg);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.dataList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 13px;
+}
+
+.dataList > div,
+.narrativeCard dl > div {
+  min-width: 0;
+}
+
+.dataList dd,
+.narrativeCard dd {
+  min-width: 0;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  color: var(--cw-fg);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.cardNote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px !important;
+  color: var(--cw-success);
+  font-size: 0.72rem;
+}
+
+.narrativeCard dl {
+  display: grid;
+  gap: 14px;
+}
+
+.evidenceGrid {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidenceGrid li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-sm, 9px);
+  background: var(--cw-surface-2);
+}
+
+.evidenceGrid span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.evidenceGrid strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidenceGrid small {
+  color: var(--cw-subtle);
+  font-size: 0.68rem;
+}
+
+.timelineCard ol {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timelineCard li {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding: 0 0 18px 21px;
+  border-left: 1px solid var(--cw-border-strong);
+}
+
+.timelineCard li:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.timelineCard li::before {
+  position: absolute;
+  top: 3px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--cw-surface);
+  border-radius: 50%;
+  background: var(--cw-accent);
+  content: "";
+}
+
+.timelineCard time {
+  color: var(--cw-subtle);
+  font:
+    500 0.68rem/1.2 ui-monospace,
+    SFMono-Regular,
+    monospace;
+}
+
+.timelineCard h3 {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.timelineCard p {
+  margin-top: 3px;
+  color: var(--cw-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.printFooter {
+  padding: 12px 0;
+  border-top: 1px dashed var(--cw-border);
+  color: var(--cw-subtle);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 700px) {
+  .detailToolbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .detailToolbar > div {
+    display: flex;
+  }
+
+  .recordHero {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 22px;
+  }
+
+  .recordHero > dl {
+    grid-column: auto;
+    min-width: 230px;
+    padding: 0 0 0 18px;
+    border-top: 0;
+    border-left: 1px solid var(--cw-border);
+  }
+
+  .detailGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .timelineCard li {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,167 @@
+.inlineSafety {
+  display: flex;
+  gap: 9px;
+  padding: 12px 14px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-md, 14px);
+  color: var(--cw-muted);
+  background: var(--cw-surface-2);
+  font-size: 0.78rem;
+}
+.vehicleForm {
+  display: grid;
+  gap: 14px;
+}
+.vehicleForm fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-md, 14px);
+  background: var(--cw-surface);
+}
+.vehicleForm legend {
+  padding: 0 7px;
+  color: var(--cw-fg);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.formGrid {
+  display: grid;
+  gap: 13px;
+}
+.vehicleForm label {
+  display: grid;
+  gap: 6px;
+  color: var(--cw-muted);
+  font-size: 0.77rem;
+  font-weight: 600;
+}
+.vehicleForm input,
+.vehicleForm select,
+.vehicleForm textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-sm, 9px);
+  padding: 9px 11px;
+  color: var(--cw-fg);
+  background: var(--cw-surface);
+}
+.vehicleForm textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.vehicleForm [aria-invalid="true"] {
+  border-color: var(--cw-danger);
+}
+.vehicleForm label small {
+  color: var(--cw-subtle);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.damagePicker {
+  margin-bottom: 12px;
+}
+.fileInput {
+  position: relative;
+  display: flex !important;
+  min-height: 70px;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 11px !important;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--cw-border-strong);
+  border-radius: var(--radius-sm, 9px);
+  background: var(--cw-surface-2);
+  cursor: pointer;
+}
+.fileInput:focus-within {
+  outline: 3px solid var(--focus-ring, #2563eb);
+  outline-offset: 2px;
+}
+.fileInput > span {
+  display: grid;
+  gap: 3px;
+}
+.fileInput input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+.attachmentList {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.attachmentList li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-sm, 9px);
+  background: var(--cw-surface-2);
+}
+.attachmentList span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 2px;
+}
+.attachmentList strong {
+  overflow: hidden;
+  font-size: 0.77rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.attachmentList small {
+  color: var(--cw-subtle);
+  font-size: 0.67rem;
+}
+.attachmentList button {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  color: var(--cw-danger);
+  background: transparent;
+}
+.fieldsetNote {
+  margin: 0 0 12px !important;
+  color: var(--cw-subtle);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.noServerNote {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  color: var(--cw-subtle);
+  font-size: 0.71rem;
+}
+@media (min-width: 700px) {
+  .formGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fullField {
+    grid-column: 1/-1;
+  }
+}

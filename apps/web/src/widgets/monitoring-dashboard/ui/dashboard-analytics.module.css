@@ -1,0 +1,290 @@
+.analytics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface, hsl(0 0% 100%));
+}
+
+.cardHeader {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border, hsl(30 6% 88%));
+}
+
+.cardHeader h2,
+.cardHeader p {
+  margin: 0;
+}
+
+.cardHeader h2 {
+  color: var(--foreground, hsl(20 14% 10%));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cardHeader p {
+  margin-top: 3px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.6875rem;
+}
+
+.titleIcon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: var(--radius-md, 8px);
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.titleIcon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cardHeader button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+  color: var(--foreground, hsl(20 14% 10%));
+  background: var(--surface, hsl(0 0% 100%));
+  font: inherit;
+  font-size: 0.6875rem;
+  cursor: pointer;
+}
+
+.hourChart {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(44px, 1fr));
+  min-height: 190px;
+  align-items: end;
+  gap: 3px;
+  overflow-x: auto;
+  padding: 20px 14px 12px;
+}
+
+.hourChart > button {
+  display: grid;
+  min-width: 44px;
+  height: 156px;
+  grid-template-rows: 16px 1fr 18px;
+  align-items: end;
+  gap: 3px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hourChart > button:hover,
+.hourChart .hourSelected {
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.hourChart > button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.hourValue,
+.hourLabel {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.625rem;
+  text-align: center;
+}
+
+.barStack {
+  display: flex;
+  width: 100%;
+  height: var(--bar-height);
+  min-height: 4px;
+  overflow: hidden;
+  flex-direction: column-reverse;
+  align-self: end;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--surface-3, hsl(40 8% 91%));
+  transition: height 180ms ease-out;
+}
+
+.barStack > span {
+  min-height: 2px;
+  background: var(--series-color);
+}
+
+.dataTable {
+  margin: 0 14px 14px;
+  border-top: 1px solid var(--border, hsl(30 6% 88%));
+}
+
+.dataTable summary {
+  min-height: 44px;
+  padding: 13px 2px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.dataTable > div {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid var(--border, hsl(30 6% 88%));
+  border-radius: var(--radius-sm, 6px);
+}
+
+.dataTable table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.dataTable caption {
+  padding: 9px;
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  text-align: left;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border, hsl(30 6% 88%));
+  text-align: left;
+}
+
+.dataTable td {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  text-align: right;
+}
+
+.distribution {
+  display: grid;
+  gap: 11px;
+  padding: 16px;
+}
+
+.distribution > div {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(70px, 1.4fr) 24px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+}
+
+.seriesLabel {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  color: var(--foreground, hsl(20 14% 10%));
+}
+
+.seriesLabel > span {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--series-color);
+}
+
+.track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2, hsl(40 10% 95%));
+}
+
+.track > span {
+  display: block;
+  width: var(--distribution-width);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--series-color);
+}
+
+.distribution strong {
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  text-align: right;
+}
+
+.workflow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 16px;
+}
+
+.workflow > div {
+  display: grid;
+  min-height: 76px;
+  align-content: space-between;
+  padding: 11px 12px;
+  border-left: 3px solid var(--workflow-color);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--muted-foreground, hsl(20 6% 38%));
+  background: var(--surface-2, hsl(40 10% 95%));
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.workflow strong {
+  color: var(--foreground, hsl(20 14% 10%));
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 1.375rem;
+  font-weight: 500;
+}
+
+.cardHeader button:focus-visible,
+.hourChart > button:focus-visible,
+.dataTable summary:focus-visible {
+  outline: 3px solid var(--foreground, hsl(20 14% 10%));
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .hourChart {
+    grid-template-columns: repeat(24, minmax(44px, 1fr));
+  }
+
+  .hourChart > button {
+    min-width: 44px;
+  }
+}
+
+@media (min-width: 50rem) {
+  .workflow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 78rem) {
+  .analytics {
+    grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.9fr) minmax(
+        290px,
+        0.9fr
+      );
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barStack {
+    transition: none;
+  }
+}

@@ -1,0 +1,111 @@
+.actionPanel {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--cw-border-strong);
+  border-radius: var(--radius-md, 14px);
+  background: var(--cw-surface);
+}
+.actionPanel h2 {
+  font-size: 1.05rem;
+}
+.actionButtons {
+  display: grid;
+  gap: 7px;
+}
+.actionHelp {
+  color: var(--cw-subtle);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+.dialog {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  width: min(92vw, 480px);
+  max-height: min(
+    720px,
+    calc(
+      var(--visual-viewport-height, 100dvh) -
+        max(24px, env(safe-area-inset-top)) -
+        max(24px, env(safe-area-inset-bottom))
+    )
+  );
+  margin: auto;
+  padding: 20px;
+  padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block-end: calc(
+    var(--keyboard-inset, 0px) + env(safe-area-inset-bottom) + 16px
+  );
+  border: 1px solid var(--cw-border-strong);
+  border-radius: var(--radius-lg, 20px);
+  color: var(--cw-fg);
+  background: var(--cw-surface);
+  box-shadow: 0 24px 80px #21170f55;
+}
+.dialog::backdrop {
+  background: #21170f88;
+}
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+.dialogHeader h2 {
+  font-size: 1.25rem;
+}
+.dialogHeader button {
+  display: grid;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  border: 0;
+  color: var(--cw-muted);
+  background: transparent;
+}
+.dialog > p {
+  margin: 9px 0 16px;
+  color: var(--cw-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.dialogForm {
+  display: grid;
+  gap: 12px;
+}
+.dialogForm label {
+  display: grid;
+  gap: 6px;
+  color: var(--cw-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.dialogForm input,
+.dialogForm textarea {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--cw-border);
+  border-radius: var(--radius-sm, 9px);
+  padding: 9px 11px;
+  color: var(--cw-fg);
+  background: var(--cw-surface);
+}
+.dialogForm textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 5px;
+}
+@media (min-width: 700px) {
+  .actionButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

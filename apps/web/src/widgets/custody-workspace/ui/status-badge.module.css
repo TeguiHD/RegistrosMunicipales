@@ -1,0 +1,39 @@
+.statusBadge {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.statusEntered {
+  color: var(--custodia-ingresado-fg, var(--custodia-ingresado, #765735));
+  background: var(--custodia-ingresado-bg, #f1e6d7);
+}
+.statusAuction {
+  color: var(--custodia-apto-remate-fg, var(--custodia-apto-remate, #855514));
+  background: var(--custodia-apto-remate-bg, #f8edcf);
+}
+.statusInAuction {
+  color: var(--custodia-subasta-fg, var(--custodia-subasta, #72513c));
+  background: var(--custodia-subasta-bg, #f0e3d8);
+}
+.statusAuctioned {
+  color: var(--custodia-rematado-fg, var(--custodia-rematado, #69483b));
+  background: var(--custodia-rematado-bg, #eaded8);
+}
+.statusDelivered {
+  color: var(
+    --custodia-entregado-fg,
+    var(--custodia-entregado, var(--cw-success))
+  );
+  background: var(--custodia-entregado-bg, var(--cw-success-bg));
+}
+.statusPlateReturned {
+  color: var(--custodia-dev-placa-fg, var(--custodia-dev-placa, #5a5c3c));
+  background: var(--custodia-dev-placa-bg, #ecebd8);
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Iquique Municipal">
+  <rect width="512" height="512" fill="#1d1816"/>
+  <rect x="92" y="92" width="328" height="328" rx="76" fill="#24201e"/>
+  <path d="M156 156h200v200H156z" fill="none" stroke="#f8f8f6" stroke-width="16"/>
+  <path d="M202 195v122M310 195v122M202 256h108" stroke="#f8f8f6" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="19" fill="#dab10b"/>
+</svg>
