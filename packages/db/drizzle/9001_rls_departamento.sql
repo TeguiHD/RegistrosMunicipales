@@ -1,11 +1,27 @@
 -- Rol de aplicación SIN superusuario ni BYPASSRLS (clave para que RLS aísle de verdad)
 DO $$ BEGIN
   IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'app_role') THEN
-    -- DEV ONLY: password local; en producción el rol se provisiona por secreto gestionado
-    CREATE ROLE app_role NOSUPERUSER NOBYPASSRLS LOGIN PASSWORD 'app_dev';
+    -- Fail-safe: el schema nunca instala una credencial conocida. Desarrollo
+    -- y CI provisionan LOGIN/password por canales explícitos; producción usa
+    -- un secreto gestionado antes de iniciar la aplicación.
+    CREATE ROLE app_role
+      NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION;
   END IF;
 END $$;
 
+-- pg_temp se busca implícitamente para relaciones aunque no aparezca en
+-- search_path. app_role no debe poder crear tablas temporales que sombreen
+-- relaciones de dominio ni crear objetos persistentes en la base/esquema.
+DO $$
+BEGIN
+  EXECUTE format(
+    'REVOKE CREATE, TEMPORARY ON DATABASE %I FROM PUBLIC, app_role CASCADE',
+    current_database()
+  );
+END
+$$;
+
+REVOKE CREATE ON SCHEMA public FROM PUBLIC, app_role CASCADE;
 GRANT USAGE ON SCHEMA public TO app_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.departamento TO app_role;
 

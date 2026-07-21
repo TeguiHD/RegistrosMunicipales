@@ -1,16 +1,15 @@
 import { createHash } from "node:crypto";
 
-const HASH_PAYLOAD_VERSION = 1;
+export const HASH_VERSION_ACTUAL = 2 as const;
 const MAX_JSON_DEPTH = 64;
 const MAX_JSON_NODES = 10_000;
+const MAX_JSON_BYTES = 64 * 1024;
+const MAX_IDENTIDAD_LENGTH = 256;
+const MAX_ACCION_LENGTH = 128;
+const MAX_RECURSO_LENGTH = 512;
 
 export type JsonValue =
-  | null
-  | boolean
-  | number
-  | string
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
 export interface EntradaAuditoria {
   accion: string;
@@ -28,10 +27,20 @@ export interface EntradaAuditoriaNormalizada {
   actorId: string | null;
 }
 
-export interface EntradaAuditoriaPersistible
-  extends Omit<EntradaAuditoriaNormalizada, "tenantId" | "actorId"> {
+export interface EntradaAuditoriaPersistible extends Omit<
+  EntradaAuditoriaNormalizada,
+  "tenantId" | "actorId"
+> {
   tenantId: string;
   actorId: string;
+}
+
+export type HashVersion = 1 | typeof HASH_VERSION_ACTUAL;
+
+export interface MetadatosHashAuditoria {
+  id: string;
+  createdAt: string;
+  hashVersion: HashVersion;
 }
 
 interface ContextoNormalizacion {
@@ -61,19 +70,32 @@ function normalizarArray(
   contexto: ContextoNormalizacion,
   profundidad: number,
 ): JsonValue[] {
+  const simbolosEnumerables = Object.getOwnPropertySymbols(valor).some(
+    (simbolo) => Object.getOwnPropertyDescriptor(valor, simbolo)?.enumerable,
+  );
+  if (simbolosEnumerables) {
+    errorJson("un array JSON no puede contener claves Symbol");
+  }
+
   const claves = Object.keys(valor);
   if (claves.length !== valor.length) {
     errorJson("los arrays no pueden ser dispersos ni tener propiedades extra");
   }
   for (let indice = 0; indice < valor.length; indice += 1) {
     if (claves[indice] !== String(indice)) {
-      errorJson("los arrays no pueden ser dispersos ni tener propiedades extra");
+      errorJson(
+        "los arrays no pueden ser dispersos ni tener propiedades extra",
+      );
     }
   }
 
-  return valor.map((elemento) =>
-    normalizarJsonInterno(elemento, contexto, profundidad + 1),
-  );
+  return claves.map((clave) => {
+    const descriptor = Object.getOwnPropertyDescriptor(valor, clave);
+    if (!descriptor || !("value" in descriptor)) {
+      errorJson("un array JSON no puede contener getters o setters");
+    }
+    return normalizarJsonInterno(descriptor.value, contexto, profundidad + 1);
+  });
 }
 
 function normalizarObjeto(
@@ -150,7 +172,11 @@ export function normalizarJson(valor: unknown): JsonValue {
   );
 }
 
-function textoNoVacio(valor: unknown, campo: string): string {
+function textoNoVacio(
+  valor: unknown,
+  campo: string,
+  largoMaximo?: number,
+): string {
   if (typeof valor !== "string") {
     throw new TypeError(`${campo} debe ser un string`);
   }
@@ -158,27 +184,70 @@ function textoNoVacio(valor: unknown, campo: string): string {
   if (!limpio) {
     throw new TypeError(`${campo} no puede estar vacío`);
   }
+  if (largoMaximo !== undefined && limpio.length > largoMaximo) {
+    throw new TypeError(`${campo} supera ${largoMaximo} caracteres`);
+  }
   return limpio;
 }
 
 function identidadOpcional(
   valor: unknown,
   campo: "tenantId" | "actorId",
+  aplicarLimites: boolean,
 ): string | null {
-  return valor === undefined ? null : textoNoVacio(valor, campo);
+  return valor === undefined
+    ? null
+    : textoNoVacio(
+        valor,
+        campo,
+        aplicarLimites ? MAX_IDENTIDAD_LENGTH : undefined,
+      );
+}
+
+function normalizarEntradaAuditoriaInterna(
+  entrada: EntradaAuditoria,
+  aplicarLimites: boolean,
+): EntradaAuditoriaNormalizada {
+  const datos =
+    entrada.datos === undefined ? null : normalizarJson(entrada.datos);
+  if (
+    aplicarLimites &&
+    Buffer.byteLength(serializarCanonico(datos), "utf8") > MAX_JSON_BYTES
+  ) {
+    throw new TypeError(`datos supera ${MAX_JSON_BYTES} bytes canónicos`);
+  }
+
+  return {
+    tenantId: identidadOpcional(entrada.tenantId, "tenantId", aplicarLimites),
+    actorId: identidadOpcional(entrada.actorId, "actorId", aplicarLimites),
+    accion: textoNoVacio(
+      entrada.accion,
+      "accion",
+      aplicarLimites ? MAX_ACCION_LENGTH : undefined,
+    ),
+    recurso: textoNoVacio(
+      entrada.recurso,
+      "recurso",
+      aplicarLimites ? MAX_RECURSO_LENGTH : undefined,
+    ),
+    datos,
+  };
 }
 
 export function normalizarEntradaAuditoria(
   entrada: EntradaAuditoria,
 ): EntradaAuditoriaNormalizada {
-  return {
-    tenantId: identidadOpcional(entrada.tenantId, "tenantId"),
-    actorId: identidadOpcional(entrada.actorId, "actorId"),
-    accion: textoNoVacio(entrada.accion, "accion"),
-    recurso: textoNoVacio(entrada.recurso, "recurso"),
-    datos:
-      entrada.datos === undefined ? null : normalizarJson(entrada.datos),
-  };
+  return normalizarEntradaAuditoriaInterna(entrada, true);
+}
+
+/**
+ * Reproduce exactamente la admisión v1. Los límites de bytes/longitud se
+ * añadieron en v2 y no pueden aplicarse retroactivamente al verificar historia.
+ */
+export function normalizarEntradaAuditoriaV1Legacy(
+  entrada: EntradaAuditoria,
+): EntradaAuditoriaNormalizada {
+  return normalizarEntradaAuditoriaInterna(entrada, false);
 }
 
 export function normalizarEntradaPersistible(
@@ -220,13 +289,17 @@ function validarPrevHash(prevHash: string | null): void {
   }
 }
 
+function hashCanonico(payload: JsonValue): string {
+  return createHash("sha256").update(serializarCanonico(payload)).digest("hex");
+}
+
 export function calcularHashNormalizado(
   prevHash: string | null,
   entrada: EntradaAuditoriaNormalizada,
 ): string {
   validarPrevHash(prevHash);
   const payload: JsonValue = {
-    version: HASH_PAYLOAD_VERSION,
+    version: 1,
     prevHash,
     tenantId: entrada.tenantId,
     actorId: entrada.actorId,
@@ -234,7 +307,52 @@ export function calcularHashNormalizado(
     recurso: entrada.recurso,
     datos: entrada.datos,
   };
-  return createHash("sha256")
-    .update(serializarCanonico(payload))
-    .digest("hex");
+  return hashCanonico(payload);
+}
+
+function validarMetadatosV2(metadatos: MetadatosHashAuditoria): void {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      metadatos.id,
+    )
+  ) {
+    throw new TypeError("id de auditoría debe ser UUID");
+  }
+  const fecha = new Date(metadatos.createdAt);
+  if (
+    Number.isNaN(fecha.getTime()) ||
+    fecha.toISOString() !== metadatos.createdAt
+  ) {
+    throw new TypeError("createdAt debe ser un timestamp ISO UTC canónico");
+  }
+}
+
+export function calcularHashPersistidoNormalizado(
+  prevHash: string | null,
+  entrada: EntradaAuditoriaNormalizada,
+  metadatos: MetadatosHashAuditoria,
+): string {
+  validarPrevHash(prevHash);
+
+  if (metadatos.hashVersion === 1) {
+    return calcularHashNormalizado(prevHash, entrada);
+  }
+  if (metadatos.hashVersion !== HASH_VERSION_ACTUAL) {
+    throw new TypeError(
+      `versión de hash de auditoría no soportada: ${String(metadatos.hashVersion)}`,
+    );
+  }
+
+  validarMetadatosV2(metadatos);
+  return hashCanonico({
+    version: metadatos.hashVersion,
+    id: metadatos.id.toLowerCase(),
+    createdAt: metadatos.createdAt,
+    prevHash,
+    tenantId: entrada.tenantId,
+    actorId: entrada.actorId,
+    accion: entrada.accion,
+    recurso: entrada.recurso,
+    datos: entrada.datos,
+  });
 }

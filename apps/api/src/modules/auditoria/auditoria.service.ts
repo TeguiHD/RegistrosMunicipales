@@ -1,9 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
+import type { TenantTransaction } from "../../shared/db/index.js";
 import {
   calcularHashNormalizado,
+  calcularHashPersistidoNormalizado,
   normalizarEntradaAuditoria,
   normalizarEntradaPersistible,
   type EntradaAuditoria,
+  type MetadatosHashAuditoria,
 } from "./auditoria-hash.js";
 import { AuditoriaRepository } from "./auditoria.repository.js";
 
@@ -37,9 +40,34 @@ export class AuditoriaService {
     );
   }
 
+  calcularHashPersistido(
+    prevHash: string | null,
+    entrada: EntradaAuditoria,
+    metadatos: MetadatosHashAuditoria,
+  ): string {
+    return calcularHashPersistidoNormalizado(
+      prevHash,
+      normalizarEntradaAuditoria(entrada),
+      metadatos,
+    );
+  }
+
   async registrar(
     entrada: EntradaAuditoria & { tenantId: string; actorId: string },
   ): Promise<{ hash: string }> {
     return this.repository.registrar(normalizarEntradaPersistible(entrada));
+  }
+
+  async registrarEn(
+    transaction: TenantTransaction,
+    entrada: Omit<EntradaAuditoria, "tenantId"> & { actorId: string },
+  ): Promise<{ hash: string }> {
+    return this.repository.registrarEn(
+      transaction,
+      normalizarEntradaPersistible({
+        ...entrada,
+        tenantId: transaction.tenantId,
+      }),
+    );
   }
 }

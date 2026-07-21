@@ -1,10 +1,13 @@
 import { describe, it, expect, afterAll } from "vitest";
 import postgres from "postgres";
+import { requiredTestDatabaseUrl } from "./test-database-url.js";
 import { withTenant } from "./tenant-context.js";
 
-const appUrl = process.env.APP_DATABASE_URL ?? "postgres://app_role:app_dev@localhost:5432/alertas";
+const appUrl = requiredTestDatabaseUrl("APP_DATABASE_URL");
 const sql = postgres(appUrl, { max: 5 });
-afterAll(async () => { await sql.end(); });
+afterAll(async () => {
+  await sql.end();
+});
 
 describe("withTenant", () => {
   it("fija app.tenant_id dentro de la transacción", async () => {
@@ -20,7 +23,9 @@ describe("withTenant", () => {
       withTenant(sql, "", async () => {
         throw new Error("no debería ejecutarse fn");
       }),
-    ).rejects.toThrow("withTenant: tenantId vacío — el contexto de tenant debe venir de una sesión verificada");
+    ).rejects.toThrow(
+      "withTenant: tenantId vacío — el contexto de tenant debe venir de una sesión verificada",
+    );
   });
 
   it("rechaza un tenantId de solo espacios en blanco sin tocar la base de datos", async () => {
@@ -28,6 +33,8 @@ describe("withTenant", () => {
       withTenant(sql, "   ", async () => {
         throw new Error("no debería ejecutarse fn");
       }),
-    ).rejects.toThrow("withTenant: tenantId vacío — el contexto de tenant debe venir de una sesión verificada");
+    ).rejects.toThrow(
+      "withTenant: tenantId vacío — el contexto de tenant debe venir de una sesión verificada",
+    );
   });
 });

@@ -4,11 +4,14 @@
   "private": true,
   "scripts": {
     "build": "nest build",
-    "dev": "nest start --watch",
+    "dev": "NODE_ENV=development nest start --watch",
     "start": "node dist/main.js",
+    "audit:verify": "node dist/modules/auditoria/verificar-cadena.cli.js",
+    "audit:verify-v1": "node dist/modules/auditoria/verificar-v1.cli.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "node ../../scripts/assert-test-database.mjs && vitest run",
+    "test:e2e": "node ../../scripts/assert-test-database.mjs && vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.0",

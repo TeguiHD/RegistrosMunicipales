@@ -13,6 +13,7 @@ out/
 .env
 .env.*
 !.env.example
+!.env.test.example
 
 # Sistema / editor
 .DS_Store
@@ -21,6 +22,10 @@ coverage/
 
 # Documentos internos de negocio (estrategia/precios — no publicar en repo público)
 docs/negocio/
+
+# Insumos locales del cliente con datos personales — compartir sólo por canal seguro
+/APP MOBIL/
+/BBDD autos/
 
 # Artefactos locales de herramientas
 .playwright-mcp/

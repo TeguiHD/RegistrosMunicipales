@@ -1,0 +1,1 @@
+ALTER TABLE "bitacora_auditoria" ALTER COLUMN "hash_version" DROP DEFAULT;

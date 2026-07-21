@@ -1,4 +1,7 @@
 import { defineConfig } from "drizzle-kit";
+import { resolveMigrationDatabaseUrl } from "./src/migration-database-url.js";
+
+const databaseUrl = resolveMigrationDatabaseUrl();
 
 export default defineConfig({
   dialect: "postgresql",
@@ -15,5 +18,5 @@ export default defineConfig({
     "./src/schema/remate.ts",
   ],
   out: "./drizzle",
-  dbCredentials: { url: process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas" },
+  dbCredentials: { url: databaseUrl },
 });

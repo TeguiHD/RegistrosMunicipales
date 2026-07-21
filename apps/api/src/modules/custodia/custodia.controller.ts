@@ -1,24 +1,16 @@
-import { Controller, Get, Inject, UseGuards } from "@nestjs/common";
-import {
-  PermisoGuard,
-  RequierePermiso,
-} from "../autorizacion/index.js";
+import { Controller, Inject, Post } from "@nestjs/common";
+import { RequierePermiso } from "../autorizacion/index.js";
 import { AuditoriaService } from "../auditoria/index.js";
-import {
-  SesionActual,
-  SesionGuard,
-  type TipoSesionActual,
-} from "../identidad/index.js";
+import { SesionActual, type TipoSesionActual } from "../identidad/index.js";
 
 @Controller("custodia")
-@UseGuards(SesionGuard, PermisoGuard)
 export class CustodiaController {
   constructor(
     @Inject(AuditoriaService)
     private readonly auditoria: AuditoriaService,
   ) {}
 
-  @Get("ping")
+  @Post("ping")
   @RequierePermiso("custodia", "leer")
   async ping(
     @SesionActual() sesion: TipoSesionActual,

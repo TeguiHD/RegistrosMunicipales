@@ -9,31 +9,274 @@ jobs:
     services:
       postgres:
         image: postgis/postgis:18-3.6
-        env: { POSTGRES_DB: alertas, POSTGRES_USER: alertas, POSTGRES_PASSWORD: alertas_dev }
+        env:
+          {
+            POSTGRES_DB: alertas_test,
+            POSTGRES_USER: alertas,
+            POSTGRES_PASSWORD: alertas_dev,
+          }
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U alertas -d alertas"
+          --health-cmd "pg_isready -U alertas -d alertas_test"
           --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas
-      APP_DATABASE_URL: postgres://app_role:app_dev@localhost:5432/alertas
+      NODE_ENV: test
+      DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_test
+      AUDIT_MAINTENANCE_DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_test
+      APP_DATABASE_URL: postgres://app_role:app_dev@localhost:5432/alertas_test
       BETTER_AUTH_SECRET: ci-secret-no-productivo
+      BETTER_AUTH_URL: http://localhost:3001
+      E2E_DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_test
+      E2E_APP_DATABASE_URL: postgres://app_role:app_dev@localhost:5432/alertas_test
+      SEED_ADMIN_PASSWORD: CI-Admin-Iquique-2026!
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version-file: '.nvmrc' }
+        with: { node-version-file: ".nvmrc" }
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
-      - name: Habilitar extensiones PostGIS/pgcrypto
-        run: PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
-      - name: Aplicar migraciones y RLS
+      - name: Compilar verificadores con dependencias
+        run: pnpm turbo build --filter=@plataforma/api
+
+      - name: Crear bases aisladas y extensiones
+        env:
+          PGPASSWORD: alertas_dev
+        run: |
+          createdb -h localhost -U alertas alertas_upgrade_test
+          for database in alertas_test alertas_upgrade_test; do
+            psql -h localhost -U alertas -d "$database" -v ON_ERROR_STOP=1 \
+              -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+          done
+
+      - name: Construir esquema histórico v1 con journal real
+        env:
+          DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+          PGPASSWORD: alertas_dev
+        run: |
+          fixture_dir="$(mktemp -d)"
+          restore_fixture() {
+            for migration in \
+              20260720050032_spicy_kylun \
+              20260720050053_sticky_mattie_franklin
+            do
+              if [[ -d "$fixture_dir/$migration" ]]; then
+                mv "$fixture_dir/$migration" packages/db/drizzle/
+              fi
+            done
+            if [[ -d "$fixture_dir" ]]; then
+              rmdir "$fixture_dir"
+            fi
+          }
+          trap restore_fixture EXIT
+          mv packages/db/drizzle/20260720050032_spicy_kylun "$fixture_dir/"
+          mv packages/db/drizzle/20260720050053_sticky_mattie_franklin "$fixture_dir/"
+          pnpm --filter @plataforma/db db:migrate
+          restore_fixture
+          trap - EXIT
+          for migration in packages/db/drizzle/900{1..7}_*.sql; do
+            psql -h localhost -U alertas -d alertas_upgrade_test \
+              -v ON_ERROR_STOP=1 -f "$migration"
+          done
+          psql -h localhost -U alertas -d alertas_upgrade_test \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO public.bitacora_auditoria (
+            tenant_id, actor_id, accion, recurso, datos, hash
+          )
+          VALUES (
+            'ci-audit-upgrade',
+            NULL,
+            'ci-upgrade',
+            'ci:audit-upgrade',
+            '{"source":"ci"}'::jsonb,
+            '29bf2a30dc953a382e8877c7f645d6779fa33ce209552f8dbeb08423ba177603'
+          );
+          SQL
+
+      - name: Verificar historia v1 antes de modificar el esquema
+        env:
+          DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+          AUDIT_MAINTENANCE_DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+        run: pnpm --filter @plataforma/api audit:verify-v1
+
+      - name: Migrar journal histórico y preparar owner restringido
+        env:
+          DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+          PGPASSWORD: alertas_dev
         run: |
           pnpm --filter @plataforma/db db:migrate
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9001_rls_departamento.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9002_auditoria_append_only.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9003_rls_catalogos.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9004_rls_custodia.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9005_historial_append_only.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9006_rls_satelites.sql
-          PGPASSWORD=alertas_dev psql -h localhost -U alertas -d alertas -v ON_ERROR_STOP=1 -f packages/db/drizzle/9007_rls_remate.sql
-      - run: pnpm turbo lint typecheck build test
+          psql -h localhost -U alertas -d alertas_upgrade_test \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1
+              FROM public.bitacora_auditoria
+              WHERE tenant_id = 'ci-audit-upgrade'
+                AND hash_version = 1
+                AND actor_id IS NULL
+            ) THEN
+              RAISE EXCEPTION 'backfill v1/actor NULL no fue preservado';
+            END IF;
+            IF NOT EXISTS (
+              SELECT 1
+              FROM information_schema.columns
+              WHERE table_schema = 'public'
+                AND table_name = 'bitacora_auditoria'
+                AND column_name = 'hash_version'
+                AND is_nullable = 'NO'
+                AND column_default IS NULL
+            ) THEN
+              RAISE EXCEPTION 'hash_version conservó un default inseguro';
+            END IF;
+            IF (
+              SELECT count(*)
+              FROM drizzle.__drizzle_migrations
+            ) <> 9 OR NOT EXISTS (
+              SELECT 1
+              FROM drizzle.__drizzle_migrations
+              WHERE name = '20260720050032_spicy_kylun'
+            ) OR NOT EXISTS (
+              SELECT 1
+              FROM drizzle.__drizzle_migrations
+              WHERE name = '20260720050053_sticky_mattie_franklin'
+            ) THEN
+              RAISE EXCEPTION 'el journal Drizzle no registró el upgrade real';
+            END IF;
+          END
+          $$;
+          ALTER ROLE app_role
+            LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
+            NOREPLICATION PASSWORD 'app_dev';
+          CREATE ROLE audit_migrator LOGIN
+            NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
+            NOREPLICATION PASSWORD 'audit_migrator_dev';
+          GRANT USAGE, CREATE ON SCHEMA public TO audit_migrator;
+          ALTER TABLE public.bitacora_auditoria OWNER TO audit_migrator;
+          ALTER TABLE public.auditoria_cadena_cabeza OWNER TO audit_migrator;
+          SQL
+
+      - name: Aplicar 9008 como owner sin BYPASSRLS
+        env:
+          PGPASSWORD: audit_migrator_dev
+        run: >-
+          psql -h localhost -U audit_migrator -d alertas_upgrade_test
+          -v ON_ERROR_STOP=1 -f packages/db/drizzle/9008_auditoria_cadena.sql
+
+      - name: Introducir drift ACL/policy con cadena de grants
+        env:
+          PGPASSWORD: alertas_dev
+        run: |
+          psql -h localhost -U alertas -d alertas_upgrade_test \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE audit_acl_parent NOLOGIN;
+          CREATE ROLE audit_acl_child NOLOGIN;
+          GRANT SELECT ON public.bitacora_auditoria
+            TO audit_acl_parent WITH GRANT OPTION;
+          GRANT EXECUTE ON FUNCTION public.validar_enlace_auditoria()
+            TO audit_acl_parent WITH GRANT OPTION;
+          SET ROLE audit_acl_parent;
+          GRANT SELECT ON public.bitacora_auditoria TO audit_acl_child;
+          GRANT EXECUTE ON FUNCTION public.validar_enlace_auditoria()
+            TO audit_acl_child;
+          RESET ROLE;
+          GRANT UPDATE ON public.bitacora_auditoria TO audit_acl_parent;
+          CREATE POLICY auditoria_drift_open
+            ON public.bitacora_auditoria
+            FOR UPDATE USING (true) WITH CHECK (true);
+          SQL
+
+      - name: Repetir 9008 y comprobar reconciliación exacta
+        env:
+          PGPASSWORD: audit_migrator_dev
+        run: |
+          psql -h localhost -U audit_migrator -d alertas_upgrade_test \
+            -v ON_ERROR_STOP=1 -f packages/db/drizzle/9008_auditoria_cadena.sql
+          psql -h localhost -U audit_migrator -d alertas_upgrade_test \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF EXISTS (
+              SELECT 1
+              FROM pg_policies
+              WHERE schemaname = 'public'
+                AND tablename IN (
+                  'bitacora_auditoria',
+                  'auditoria_cadena_cabeza'
+                )
+                AND policyname NOT IN (
+                  'auditoria_aislamiento',
+                  'auditoria_head_aislamiento'
+                )
+            ) OR has_table_privilege(
+              'audit_acl_parent',
+              'public.bitacora_auditoria',
+              'SELECT, UPDATE'
+            ) OR has_table_privilege(
+              'audit_acl_child',
+              'public.bitacora_auditoria',
+              'SELECT'
+            ) OR has_function_privilege(
+              'audit_acl_parent',
+              'public.validar_enlace_auditoria()',
+              'EXECUTE'
+            ) OR has_function_privilege(
+              'audit_acl_child',
+              'public.validar_enlace_auditoria()',
+              'EXECUTE'
+            ) THEN
+              RAISE EXCEPTION '9008 no reconcilió policy/ACL con CASCADE';
+            END IF;
+          END
+          $$;
+          SQL
+
+      - name: Verificar upgrade completo y rechazo de app_role
+        env:
+          DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+          AUDIT_MAINTENANCE_DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_upgrade_test
+        run: |
+          pnpm --filter @plataforma/api audit:verify
+          if AUDIT_MAINTENANCE_DATABASE_URL=postgres://app_role:app_dev@localhost:5432/alertas_upgrade_test \
+            pnpm --filter @plataforma/api audit:verify; then
+            echo "ERROR: app_role no debió verificar fuera de RLS"
+            exit 1
+          fi
+
+      - name: Instalar esquema actual sobre la base principal
+        env:
+          PGPASSWORD: alertas_dev
+        run: |
+          pnpm --filter @plataforma/db db:migrate
+          for migration in packages/db/drizzle/900{1..8}_*.sql; do
+            psql -h localhost -U alertas -d alertas_test \
+              -v ON_ERROR_STOP=1 -f "$migration"
+          done
+
+      - name: Lint y typecheck
+        run: pnpm turbo lint typecheck
+
+      - name: Build de producción
+        env:
+          NODE_ENV: production
+          DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_test?sslmode=verify-full
+          AUDIT_MAINTENANCE_DATABASE_URL: postgres://alertas:alertas_dev@localhost:5432/alertas_test?sslmode=verify-full
+          APP_DATABASE_URL: postgres://app_role:app_dev@localhost:5432/alertas_test?sslmode=verify-full
+          BETTER_AUTH_URL: https://localhost:3001
+        run: pnpm turbo build
+
+      - name: Tests unitarios e integración sin E2E
+        run: pnpm turbo test --concurrency=1
+
+      - name: E2E secuenciales en un único worker
+        run: pnpm --filter @plataforma/api test:e2e
+
+      - name: Verificación criptográfica posterior a E2E
+        run: pnpm --filter @plataforma/api audit:verify
+
+      - name: Probar que Vitest directo tampoco omite la barrera
+        run: |
+          if env -u DATABASE_URL -u APP_DATABASE_URL \
+            pnpm --filter @plataforma/db exec vitest run src/client.test.ts; then
+            echo "ERROR: Vitest arrancó sin URLs de test explícitas"
+            exit 1
+          fi

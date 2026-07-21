@@ -1,5 +1,6 @@
 import { describe, it, expect, afterAll } from "vitest";
 import postgres from "postgres";
+import { requiredTestDatabaseUrl } from "./test-database-url.js";
 import { withTenant } from "./tenant-context.js";
 
 // Regresión del criterio de cierre de Task 5: "UPDATE/DELETE sobre el historial
@@ -11,8 +12,8 @@ import { withTenant } from "./tenant-context.js";
 // rechazado por trg_historial_append_only con el mensaje "append-only". Un
 // solo test con app_role NO puede observar el mensaje del trigger: el chequeo
 // de privilegios ocurre antes de evaluar cualquier trigger de fila.
-const appUrl = process.env.APP_DATABASE_URL ?? "postgres://app_role:app_dev@localhost:5432/alertas";
-const ownerUrl = process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas";
+const appUrl = requiredTestDatabaseUrl("APP_DATABASE_URL");
+const ownerUrl = requiredTestDatabaseUrl("DATABASE_URL");
 const sql = postgres(appUrl, { max: 5 });
 const ownerSql = postgres(ownerUrl, { max: 5 });
 const T = "tenant-hist";
@@ -42,27 +43,35 @@ async function enTransaccionConRollback(
 describe("custodia_estado_historial es append-only", () => {
   it("capa de permisos: permite INSERT vía app_role pero rechaza UPDATE y DELETE (REVOKE de 9005)", async () => {
     const cid = await withTenant(sql, T, async (tx) => {
-      const filas = await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${T}, 999100, now()) RETURNING id`;
+      const filas =
+        await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${T}, 999100, now()) RETURNING id`;
       const custodiaId = filas[0]?.id as string;
       await tx`INSERT INTO custodia_estado_historial (tenant_id, custodia_id, estado) VALUES (${T}, ${custodiaId}, 'ingresado')`;
       return custodiaId;
     });
 
     await expect(
-      withTenant(sql, T, async (tx) => { await tx`UPDATE custodia_estado_historial SET estado = 'entregado' WHERE custodia_id = ${cid}`; }),
+      withTenant(sql, T, async (tx) => {
+        await tx`UPDATE custodia_estado_historial SET estado = 'entregado' WHERE custodia_id = ${cid}`;
+      }),
     ).rejects.toThrow(/permission denied|permiso denegado/i);
 
     await expect(
-      withTenant(sql, T, async (tx) => { await tx`DELETE FROM custodia_estado_historial WHERE custodia_id = ${cid}`; }),
+      withTenant(sql, T, async (tx) => {
+        await tx`DELETE FROM custodia_estado_historial WHERE custodia_id = ${cid}`;
+      }),
     ).rejects.toThrow(/permission denied|permiso denegado/i);
 
     // Limpieza de la custodia (el historial no se puede borrar; se deja en la BD de dev).
-    await withTenant(sql, T, async (tx) => { await tx`DELETE FROM custodia WHERE n_ingreso = 999100`; });
+    await withTenant(sql, T, async (tx) => {
+      await tx`DELETE FROM custodia WHERE n_ingreso = 999100`;
+    });
   });
 
   it("capa de trigger: incluso el owner (con privilegio pleno) es rechazado en UPDATE y DELETE", async () => {
     await enTransaccionConRollback(ownerSql, async (tx) => {
-      const filas = await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${T}, 999101, now()) RETURNING id`;
+      const filas =
+        await tx`INSERT INTO custodia (tenant_id, n_ingreso, fecha_ingreso) VALUES (${T}, 999101, now()) RETURNING id`;
       const custodiaId = filas[0]?.id as string;
       await tx`INSERT INTO custodia_estado_historial (tenant_id, custodia_id, estado) VALUES (${T}, ${custodiaId}, 'ingresado')`;
 
@@ -87,7 +96,8 @@ describe("custodia_estado_historial es append-only", () => {
       expect(String(rechazoDelete)).toMatch(/append-only/);
 
       // La fila sigue intacta tras ambos intentos rechazados.
-      const rows = await tx`SELECT estado FROM custodia_estado_historial WHERE custodia_id = ${custodiaId}`;
+      const rows =
+        await tx`SELECT estado FROM custodia_estado_historial WHERE custodia_id = ${custodiaId}`;
       expect(rows.length).toBe(1);
       expect(rows[0]?.estado).toBe("ingresado");
     });

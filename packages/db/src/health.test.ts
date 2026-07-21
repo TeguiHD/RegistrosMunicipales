@@ -1,11 +1,14 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { createDbClient } from "./client.js";
 import { checkDbHealth } from "./health.js";
+import { requiredTestDatabaseUrl } from "./test-database-url.js";
 
-const url = process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas";
+const url = requiredTestDatabaseUrl("DATABASE_URL");
 const { sql, db } = createDbClient(url);
 
-afterAll(async () => { await sql.end(); });
+afterAll(async () => {
+  await sql.end();
+});
 
 describe("checkDbHealth", () => {
   it("conecta y reporta la versión de PostGIS", async () => {

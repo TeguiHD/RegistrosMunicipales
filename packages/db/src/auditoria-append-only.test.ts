@@ -1,5 +1,6 @@
 import { describe, it, expect, afterAll } from "vitest";
 import postgres from "postgres";
+import { requiredTestDatabaseUrl } from "./test-database-url.js";
 import { withTenant } from "./tenant-context.js";
 
 // Regresión del criterio de cierre de SP-1: "UPDATE/DELETE sobre la tabla de
@@ -8,8 +9,8 @@ import { withTenant } from "./tenant-context.js";
 // UPDATE/DELETE/TRUNCATE (REVOKE en 9002); (2) capa de trigger — incluso un
 // rol CON el privilegio (el owner) es rechazado por trg_auditoria_append_only.
 // Si alguien altera 9002, alguna de las dos se pone roja.
-const appUrl = process.env.APP_DATABASE_URL ?? "postgres://app_role:app_dev@localhost:5432/alertas";
-const ownerUrl = process.env.DATABASE_URL ?? "postgres://alertas:alertas_dev@localhost:5432/alertas";
+const appUrl = requiredTestDatabaseUrl("APP_DATABASE_URL");
+const ownerUrl = requiredTestDatabaseUrl("DATABASE_URL");
 const sql = postgres(appUrl, { max: 5 });
 const ownerSql = postgres(ownerUrl, { max: 5 });
 
@@ -52,7 +53,15 @@ describe("bitácora de auditoría append-only", () => {
 
   it("capa de trigger: incluso el owner (con privilegio) es rechazado en UPDATE", async () => {
     await enTransaccionConRollback(ownerSql, async (tx) => {
-      await tx`INSERT INTO bitacora_auditoria (tenant_id, accion, recurso, hash) VALUES (${TENANT}, 'prueba', 'test', 'h1')`;
+      await tx`SELECT set_config('app.tenant_id', ${TENANT}, true)`;
+      await tx`
+        INSERT INTO bitacora_auditoria (
+          tenant_id, actor_id, accion, recurso, hash_version, hash
+        )
+        VALUES (
+          ${TENANT}, 'actor-test', 'prueba', 'test', 2, ${"1".repeat(64)}
+        )
+      `;
 
       // El UPDATE debe fallar sobre una fila REAL (con 0 filas el trigger de
       // fila no dispara y el caso pasaría vacuamente). SAVEPOINT para que el
@@ -68,7 +77,8 @@ describe("bitácora de auditoría append-only", () => {
       expect(String(rechazo)).toMatch(/append-only/);
 
       // La fila sigue intacta tras el intento.
-      const rows = await tx`SELECT accion FROM bitacora_auditoria WHERE tenant_id = ${TENANT}`;
+      const rows =
+        await tx`SELECT accion FROM bitacora_auditoria WHERE tenant_id = ${TENANT}`;
       expect(rows.length).toBe(1);
       expect(rows[0]?.accion).toBe("prueba");
     });
@@ -76,7 +86,15 @@ describe("bitácora de auditoría append-only", () => {
 
   it("capa de trigger: incluso el owner (con privilegio) es rechazado en DELETE", async () => {
     await enTransaccionConRollback(ownerSql, async (tx) => {
-      await tx`INSERT INTO bitacora_auditoria (tenant_id, accion, recurso, hash) VALUES (${TENANT}, 'prueba', 'test', 'h2')`;
+      await tx`SELECT set_config('app.tenant_id', ${TENANT}, true)`;
+      await tx`
+        INSERT INTO bitacora_auditoria (
+          tenant_id, actor_id, accion, recurso, hash_version, hash
+        )
+        VALUES (
+          ${TENANT}, 'actor-test', 'prueba', 'test', 2, ${"2".repeat(64)}
+        )
+      `;
 
       let rechazo: unknown;
       try {
@@ -88,19 +106,28 @@ describe("bitácora de auditoría append-only", () => {
       }
       expect(String(rechazo)).toMatch(/append-only/);
 
-      const rows = await tx`SELECT hash FROM bitacora_auditoria WHERE tenant_id = ${TENANT}`;
+      const rows = await tx`
+        SELECT hash FROM bitacora_auditoria WHERE tenant_id = ${TENANT}
+      `;
       expect(rows.length).toBe(1);
     });
   });
 
   it("TRUNCATE denegado para app_role (REVOKE explícito; no dispara triggers de fila)", async () => {
-    await expect(sql`TRUNCATE bitacora_auditoria`).rejects.toThrow(/permission denied|permiso denegado/i);
+    await expect(sql`TRUNCATE bitacora_auditoria`).rejects.toThrow(
+      /permission denied|permiso denegado/i,
+    );
   });
 
   it("los rollbacks no dejaron residuos del tenant de prueba", async () => {
-    const desdeApp = await withTenant(sql, TENANT, async (tx) => tx`SELECT id FROM bitacora_auditoria`);
+    const desdeApp = await withTenant(
+      sql,
+      TENANT,
+      async (tx) => tx`SELECT id FROM bitacora_auditoria`,
+    );
     expect(desdeApp.length).toBe(0);
-    const desdeOwner = await ownerSql`SELECT id FROM bitacora_auditoria WHERE tenant_id = ${TENANT}`;
+    const desdeOwner =
+      await ownerSql`SELECT id FROM bitacora_auditoria WHERE tenant_id = ${TENANT}`;
     expect(desdeOwner.length).toBe(0);
   });
 });
